@@ -13,12 +13,22 @@ python3 eda/plots.py             # -> eda/figures/eda_overview.png
 python3 eda/make_1pager.py       # -> deliverables/DSAN6000_EDA_Progress_Report.docx
 ```
 
-Requires Python 3 with `pandas`, `matplotlib`, `python-docx`.
+Environment: `uv sync` (pandas, matplotlib, python-docx, pyspark 4.3.0). Spark also needs Java 17/21 (`brew install openjdk@21`, then `export JAVA_HOME=/opt/homebrew/opt/openjdk@21`).
+
+## Spark pipeline
+
+```bash
+uv run spark/pipeline.py --input data/raw/FHIR --output data/spark_out/x1 --label x1 --master 'local[4]'
+uv run spark/replicate.py --input data/raw/FHIR --output data/replicated/x10 --factor 10 --master 'local[4]'
+```
+
+On the EC2 cluster use `spark/run_benchmarks.sh` (see header comments); plot with `uv run spark/plot_benchmarks.py`.
 
 ## Layout
 
 ```
 eda/            data download, flattening, plots, EDA notes
+spark/          PySpark pipeline, data replication, cluster benchmarks
 deliverables/   submitted reports (EDA 1-pager, ...)
 data/           local only (gitignored)
 ```
