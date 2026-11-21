@@ -39,7 +39,7 @@ t = doc.add_paragraph()
 r = t.add_run("Making Sense of Differences in Medication Requests — EDA Progress Report")
 r.bold = True
 r.font.size = Pt(13)
-para("DSAN 6000 Final Project   |   November 22, 2026   |   Team: Jeremy Han, [Partner name]")
+para("DSAN 6000 Final Project   |   November 22, 2026   |   Team: Jeremy Han, Tianyu Zhao")
 
 heading("Data")
 para("We read the course's Synthetic FHIR extract (s3://dsan6000-final/healthcare/FHIR/, 22 NDJSON files, "

@@ -38,7 +38,7 @@ def heading(text):
 t = doc.add_paragraph().add_run("Making Sense of Differences in Medication Requests — Spark Cluster Report")
 t.bold = True
 t.font.size = Pt(13)
-para("DSAN 6000 Final Project   |   November 29, 2026   |   Team: Jeremy Han, [Partner name]")
+para("DSAN 6000 Final Project   |   November 29, 2026   |   Team: Jeremy Han, Tianyu Zhao")
 
 heading("Cluster and pipeline")
 para("Standalone Spark 4.3.0 on AWS Learner Lab: one t3.large master/driver plus three t3.large workers "
