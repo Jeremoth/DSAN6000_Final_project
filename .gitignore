@@ -1,0 +1,13 @@
+# Data is re-downloadable: run eda/download_data.sh
+data/
+
+# OS / editor / Python
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Word lock files
+~$*
