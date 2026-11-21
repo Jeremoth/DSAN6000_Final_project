@@ -1,6 +1,6 @@
 # Spark Cluster Report — draft (due Sun 2026-11-29)
 
-Fill every `TBD` after the cluster runs (`spark/results/benchmarks.csv`, `spark/figures/scaling.png`, Spark UI screenshots).
+**Superseded:** the final version with cluster numbers is `deliverables/DSAN6000_Spark_Cluster_Report.docx` (built by `spark/make_1pager.py` from `spark/results/benchmarks.csv`).
 
 ## 1. What runs on Spark
 `spark/pipeline.py` is the distributed version of our EDA data prep:

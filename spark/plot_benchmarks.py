@@ -33,14 +33,18 @@ ax.set(xscale="log", yscale="log", xlabel="visits processed (log)", ylabel="pipe
        title="Fixed cluster, growing data")
 
 if len(strong):
-    strong["workers"] = strong["label"].str.extract(r"w(\d+)").astype(int)
-    strong = strong.sort_values("workers")
-    base = strong["total_s"].iloc[0]
+    # spark.cores.max = 2 * w; standalone spreads those cores across workers
+    strong["cores"] = 2 * strong["label"].str.extract(r"w(\d+)").astype(int)[0]
+    strong = strong.sort_values("cores")
+    base, c0 = strong["total_s"].iloc[0], strong["cores"].iloc[0]
     ax = axes[0, 1]
-    ax.plot(strong["workers"], base / strong["total_s"], "o-", color=BLUE, label="observed speed-up")
-    ax.plot(strong["workers"], strong["workers"], "--", color="#9aa5b1", label="ideal")
-    ax.set(xlabel="workers", ylabel="speed-up vs 1 worker", title="Fixed data (x1000), more workers",
-           xticks=list(strong["workers"]))
+    ax.plot(strong["cores"], base / strong["total_s"], "o-", color=BLUE, label="observed speed-up")
+    ax.plot(strong["cores"], strong["cores"] / c0, "--", color="#9aa5b1", label="ideal (linear)")
+    for _, r in strong.iterrows():
+        ax.annotate(f"{r.total_s:.0f}s", (r.cores, base / r.total_s), textcoords="offset points",
+                    xytext=(4, -10), fontsize=7)
+    ax.set(xlabel="executor cores (spark.cores.max)", ylabel=f"speed-up vs {c0} cores",
+           title="Fixed data (x1000, 4.5M visits), more cores", xticks=list(strong["cores"]))
     ax.legend(frameon=False, fontsize=7)
 
 fig.tight_layout()
