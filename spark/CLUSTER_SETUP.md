@@ -41,7 +41,7 @@ For `spark/mllib_model.py` (pyspark.ml) install numpy on every node and pandas o
 `sudo apt-get install -y python3-numpy` (all nodes), `sudo apt-get install -y python3-pandas` (master).
 
 ## 3. Run
-Copy the repo to the master (`rsync -az --exclude data --exclude .venv --exclude .git ./ <master>:~/dsan6000-final-project/`), then follow `spark/run_benchmarks.sh` (replicate → weak → strong) and `spark/run_mllib.sh` (UTC pipeline + MLlib model at x1–x1000). S3 access uses `--packages org.apache.hadoop:hadoop-aws:3.5.0` and the instance role.
+Copy the repo to the master (`rsync -az --exclude data --exclude .venv --exclude .git ./ <master>:~/dsan6000-final-project/`), then follow `spark/run_benchmarks.sh` (replicate → weak → strong) `spark/run_mllib.sh` (UTC pipeline + MLlib model at x1–x1000) and `spark/run_optimized.sh` (baseline vs `--optimized`). S3 access uses `--packages org.apache.hadoop:hadoop-aws:3.5.0` and the instance role.
 
 ## 4. Clean up
 Terminate the workers when done (`aws ec2 terminate-instances --instance-ids ...`). Stopping the Learner Lab session stops the master but **not** S3 storage; delete `s3://<bucket>/final-project/fhir_x*` when no longer needed.

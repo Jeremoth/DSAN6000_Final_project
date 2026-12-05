@@ -10,6 +10,17 @@ Examples
   # cluster, replicated data on S3
   spark-submit --master spark://<master-private-ip>:7077 spark/pipeline.py \
       --input s3a://<bucket>/fhir_x100 --output s3a://<bucket>/out/x100 --label x100
+  # same, with the optimizations below
+  ... --optimized
+
+--optimized (output is identical; see spark/OPTIMIZATION.md):
+  1. explicit schema with only the fields we use: no schema-inference pass
+     over the JSON, and the reader skips every other field
+  2. parse the JSON once: the flattened tables are cached, so the integrity
+     checks, the visits table and the request table reuse them instead of
+     re-reading the JSON for every action
+  3. row counts come from the cached tables / written Parquet, not by
+     recomputing the whole join
 """
 import argparse
 import csv
@@ -20,7 +31,9 @@ import urllib.request
 from pathlib import Path
 
 from pyspark.sql import SparkSession
+from pyspark import StorageLevel
 from pyspark.sql import functions as F
+from pyspark.sql.types import ArrayType, StringType, StructField, StructType
 
 p = argparse.ArgumentParser()
 p.add_argument("--input", required=True, help="folder holding <Resource>-*.ndjson (or replica subfolders)")
@@ -28,6 +41,7 @@ p.add_argument("--output", required=True)
 p.add_argument("--label", default="run", help="free-text tag for the results row, e.g. x100")
 p.add_argument("--results", default="spark/results/benchmarks.csv")
 p.add_argument("--master", default=None, help="only for local runs, e.g. local[4]")
+p.add_argument("--optimized", action="store_true", help="explicit schema + parse JSON once (cache)")
 args = p.parse_args()
 
 # UTC so dates/years do not depend on the machine's timezone (matches the pandas EDA)
@@ -49,10 +63,28 @@ def timed(name, fn):
     return out
 
 
+def _struct(**fields):
+    return StructType([StructField(k, v) for k, v in fields.items()])
+
+
+S = StringType()
+REF = _struct(reference=S)
+# only the FHIR fields the pipeline uses (timestamps stay strings, as with inference)
+SCHEMA = {
+    "Patient": _struct(id=S, gender=S, birthDate=S),
+    "MedicationRequest": _struct(id=S, status=S, subject=REF, encounter=REF, authoredOn=S,
+                                 medicationCodeableConcept=_struct(text=S)),
+    "Encounter": _struct(id=S, subject=REF, **{"class": _struct(code=S)},
+                         type=ArrayType(_struct(text=S)), period=_struct(start=S, end=S),
+                         serviceProvider=_struct(display=S)),
+}
+
+
 def read(resource):
     # "Encounter*" matches raw files (Encounter-0.ndjson, ...) and the folder
     # layout written by replicate.py (Encounter/part-*.txt)
-    return spark.read.json(f"{args.input.rstrip('/')}/{resource}*")
+    reader = spark.read.schema(SCHEMA[resource]) if args.optimized else spark.read
+    return reader.json(f"{args.input.rstrip('/')}/{resource}*")
 
 
 def last_id(col):
@@ -93,6 +125,12 @@ enc = enc_raw.select(
     F.col("serviceProvider.display").alias("provider_name"),
 )
 
+if args.optimized:  # parse each JSON source once; everything below reuses these
+    patients, medreq, enc = (df.persist(StorageLevel.MEMORY_AND_DISK) for df in (patients, medreq, enc))
+    cached_n = timed("parse_and_cache", lambda: [df.count() for df in (patients, medreq, enc)])
+else:
+    timings["parse_and_cache"] = None  # keep the same CSV columns in both modes
+
 # ---------- integrity checks ----------
 n_dup_enc = enc.groupBy("encounter_id").count().filter("count > 1").count()
 n_orphan_mr = medreq.join(enc.select("encounter_id"), "encounter_id", "left_anti").count()
@@ -106,8 +144,12 @@ visits = (enc.join(counts, "encounter_id", "left")
                       F.round(F.datediff(F.to_date("start"), "birth_date") / 365.25, 1))
           .withColumn("year", F.year("start")))
 
-n_visits = timed("write_visits", lambda: (visits.write.mode("overwrite")
-                                          .parquet(f"{args.output}/visits"), visits.count())[1])
+if args.optimized:  # count the written Parquet (metadata) instead of recomputing the join
+    timed("write_visits", lambda: visits.write.mode("overwrite").parquet(f"{args.output}/visits"))
+    n_visits = spark.read.parquet(f"{args.output}/visits").count()
+else:
+    n_visits = timed("write_visits", lambda: (visits.write.mode("overwrite")
+                                              .parquet(f"{args.output}/visits"), visits.count())[1])
 
 # ---------- OLAP-style aggregates for the dashboard ----------
 by_type = (spark.read.parquet(f"{args.output}/visits")
@@ -137,9 +179,10 @@ def shuffle_bytes():
 
 
 sh_read, sh_write, in_bytes = shuffle_bytes()
-n_medreq_rows = medreq.count()
+n_medreq_rows = cached_n[1] if args.optimized else medreq.count()
 row = {
     "label": args.label,
+    "optimized": args.optimized,
     "master": sc.master,
     "default_parallelism": sc.defaultParallelism,
     "executors": sc._jsc.sc().getExecutorMemoryStatus().size() - (0 if sc.master.startswith("local") else 1),

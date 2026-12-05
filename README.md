@@ -52,6 +52,9 @@ uv run spark/compare_mllib.py spark/results/mllib_x1.json   # vs statsmodels
 
 Cluster run at x1–x1000: `spark/run_mllib.sh`; results in `spark/MLLIB_RESULTS.md`.
 
+### Optimized pipeline
+`spark/pipeline.py --optimized` adds an explicit schema and parses the JSON once (cached). The output is identical, and it runs 1.7× faster at x1000 (309 s → 186 s on 6 cores), reading 3.8× less data. Cluster run: `spark/run_optimized.sh`; figure: `uv run spark/plot_optimized.py`; write-up: `spark/OPTIMIZATION.md`.
+
 ## Layout
 
 ```
