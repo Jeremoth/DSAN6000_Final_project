@@ -19,6 +19,8 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 
+from prep import ORDER, load_visits
+
 warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "analysis/results"
@@ -27,47 +29,7 @@ rng = np.random.default_rng(6000)
 N_BOOT = 500
 
 # ---------------------------------------------------------------- data
-e = pd.read_csv(ROOT / "data/processed/encounters.csv")
-
-CATEGORY = {
-    "Check-up": ["General examination of patient (procedure)", "Encounter for check up (procedure)",
-                 "Encounter for 'check-up'"],
-    "Well child": ["Well child visit (procedure)"],
-    "Pre/postnatal": ["Prenatal visit", "Prenatal initial visit", "Postnatal visit"],
-    "Problem / symptom": ["Encounter for symptom", "Encounter for symptom (procedure)", "Encounter for problem",
-                          "Encounter for problem (procedure)", "Consultation for treatment",
-                          "Patient-initiated encounter", "Urgent care clinic (procedure)",
-                          "Physician visit with evaluation AND/OR management service (procedure)"],
-    "Chronic follow-up": ["Follow-up encounter", "Follow-up encounter (procedure)", "Asthma follow-up",
-                          "Hypertension follow-up encounter", "Allergic disorder follow-up assessment",
-                          "Allergic disorder initial assessment",
-                          "Initial Psychiatric Interview with mental status evaluation"],
-    "Procedure / vaccine": ["Patient encounter procedure", "Patient encounter procedure (procedure)",
-                            "Administration of vaccine to produce active immunity (procedure)",
-                            "Outpatient procedure"],
-}
-lookup = {t: c for c, ts in CATEGORY.items() for t in ts}
-
-
-def categorize(row):
-    if row.enc_class == "EMER":
-        return "Emergency"
-    if row.enc_class == "IMP":
-        return "Inpatient"
-    return lookup.get(row.enc_type, "Other")
-
-
-e["category"] = e.apply(categorize, axis=1)
-n_other = (e.category == "Other").sum()
-e["age_band"] = pd.cut(e.age_at_visit, [-1, 17, 39, 64, 120], labels=["0-17", "18-39", "40-64", "65+"])
-e["era"] = pd.cut(e.year, [1900, 2000, 2010, 2015, 2020, 2030],
-                  labels=["<=2000", "2001-10", "2011-15", "2016-20", "2021+"])
-d = e[e.category != "Other"].dropna(subset=["age_band", "era", "gender"]).copy()
-ORDER = ["Check-up", "Chronic follow-up", "Problem / symptom", "Inpatient", "Emergency",
-         "Well child", "Pre/postnatal", "Procedure / vaccine"]
-for col, cats in [("category", ORDER), ("age_band", None), ("era", None)]:
-    d[col] = pd.Categorical(d[col], categories=cats or d[col].cat.categories)
-d["pid"] = d.patient_id.astype("category").cat.codes
+d, n_other = load_visits(return_excluded=True)
 print(f"model sample: {len(d):,} visits, {d.pid.nunique()} patients "
       f"(excluded {n_other} 'Other' visits: death certification, rest-home evaluation)")
 

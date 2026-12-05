@@ -15,6 +15,16 @@ python3 eda/make_1pager.py       # -> deliverables/DSAN6000_EDA_Progress_Report.
 
 Environment: `uv sync` (pandas, matplotlib, python-docx, pyspark 4.3.0). Spark also needs Java 17/21 (`brew install openjdk@21`, then `export JAVA_HOME=/opt/homebrew/opt/openjdk@21`).
 
+## Model and dashboard
+
+```bash
+uv run analysis/model.py         # NB model, raw vs adjusted means, checks -> analysis/results/
+uv run analysis/figures.py       # -> analysis/figures/*.png
+uv run streamlit run app/dashboard.py   # dashboard at http://localhost:8501
+```
+
+Results summary: `analysis/RESULTS.md`. Visit categories, age bands and eras are defined once in `analysis/prep.py`.
+
 ## Spark pipeline
 
 ```bash
@@ -29,6 +39,8 @@ On the EC2 cluster use `spark/run_benchmarks.sh` (see header comments); plot wit
 ```
 eda/            data download, flattening, plots, EDA notes
 spark/          PySpark pipeline, data replication, cluster benchmarks
+analysis/       negative binomial model, results tables and figures
+app/            Streamlit dashboard
 deliverables/   submitted reports (EDA 1-pager, ...)
 data/           local only (gitignored)
 ```
