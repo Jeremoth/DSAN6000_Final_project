@@ -76,3 +76,6 @@ data/           local only (gitignored)
 | Sun 12/6 | Formal slides on Canvas |
 | 12/7, 12/10 | Formal presentations |
 | Sun 12/13 | Final report (Quarto Manuscript on GitHub Pages + PDF) |
+
+## Presentation
+The slides (PDF, speaker notes, source) are in `presentation/`. See `presentation/README.md`.

@@ -1,0 +1,7 @@
+<section id="optimize" class="alt">
+<p class="eyebrow">Spark on AWS · 1 master + 3 workers</p>
+<h2>Same PySpark code from 27 MB to 11 GB</h2>
+<div class="fig rise d1" style="align-self:center"><img src="/_blob/669c728431abafa3e0ac069543a8254a" alt="Left: pipeline runtime before and after optimization at four data sizes on 6 cores: 54 vs 52 s at x1, 61 vs 59 s at x10, 93 vs 73 s at x100, 309 vs 186 s at x1000. Right: x1000 runtime by cores, before 381, 279, 267 s and after 265, 203, 186 s at 2, 4, 6 cores." style="width:1240px;height:489px"></div>
+<p style="font-size:26px">FHIR JSON from S3 → flatten and check → count requests per visit (zeros kept) → Parquet; output matches pandas visit for visit. An explicit schema and a single JSON parse make ×1000 1.7× faster.</p>
+<aside>The pipeline is PySpark: read the FHIR JSON from S3, flatten it, count requests per visit, write Parquet. On the original data it matches our pandas version exactly. To test scale we made copies up to a thousand times, 11 gigabytes, on a three-worker cluster. Our first version read the JSON four times; giving Spark the schema and parsing once cut the biggest run from 309 to 186 seconds, with identical output.</aside>
+</section>

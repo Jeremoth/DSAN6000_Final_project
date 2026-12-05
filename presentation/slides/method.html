@@ -1,0 +1,24 @@
+<section id="method" class="alt" data-transition="fade">
+<p class="eyebrow">Model</p>
+<h2>Negative binomial, adjusted for age, sex and era</h2>
+<div class="split">
+<div class="text">
+<div class="points">
+<div class="point"><span class="k">1</span><p>8 broad visit categories, fixed before fitting.</p></div>
+<div class="point"><span class="k">2</span><p>Standard errors clustered by patient.</p></div>
+<div class="point"><span class="k">3</span><p><b>Adjusted mean</b>: give every visit the same group, keep everything else, average the predictions.</p></div>
+<div class="point"><span class="k">4</span><p>95% CIs from a 500-draw patient bootstrap.</p></div>
+</div>
+</div>
+<div style="flex:1">
+<table>
+<tr><th>Model</th><th>AIC</th><th>Note</th></tr>
+<tr><td>Poisson</td><td>9,835</td><td>dispersion 1.51, too spread out</td></tr>
+<tr><td>NB, group only</td><td>9,812</td><td>α = 0.52</td></tr>
+<tr><td class="hl">NB, full model</td><td class="hl">9,637</td><td class="hl">best AIC and BIC</td></tr>
+</table>
+<p class="small" style="margin-top:24px">Age matters most: visits at 65+ have 2.7× the requests of visits under 18 (95% CI 1.6–4.5).</p>
+</div>
+</div>
+<aside>Poisson assumes variance equals the mean; ours is half again bigger, so we use negative binomial. One patient has many visits, so standard errors are clustered by patient. The adjusted mean asks: if every visit had the same age, sex and era mix, what would each group average? Confidence intervals come from resampling whole patients 500 times.</aside>
+</section>

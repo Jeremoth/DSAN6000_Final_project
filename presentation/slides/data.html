@@ -1,0 +1,17 @@
+<section id="data">
+<p class="eyebrow">Data</p>
+<h2>Synthetic FHIR records, flattened to one row per visit</h2>
+<div class="stats">
+<div class="stat rise"><span class="num">109</span><span class="lbl">patients (Synthea, Los Angeles area)</span></div>
+<div class="stat rise d1"><span class="num">4,513</span><span class="lbl">visits, 1950–2022</span></div>
+<div class="stat rise d2"><span class="num">3,570</span><span class="lbl">medication requests</span></div>
+<div class="stat rise d3"><span class="num">60%</span><span class="lbl">of visits have zero requests</span></div>
+</div>
+<div class="points">
+<div class="point"><span class="k">→</span><p>Every integrity check passed: no duplicate IDs, no requests pointing to a missing visit or patient.</p></div>
+<div class="point"><span class="k">→</span><p>Counts are over-dispersed: variance 1.50 vs. mean 0.79.</p></div>
+<div class="point"><span class="k">→</span><p>Only 3 of 144 providers see 10+ patients, so we compare <b>visit types</b>, not hospitals.</p></div>
+</div>
+<p class="small">Source: course dataset, s3://dsan6000-final/healthcare/FHIR (Encounter, MedicationRequest, Patient)</p>
+<aside>The course extract is small: 109 synthetic patients. We kept zero-request visits, which are 60 percent of the data. Our proposal wanted a hospital comparison, but EDA showed only three providers see ten or more patients, so a hospital effect would just be a patient effect. We switched to visit types, as the proposal allowed.</aside>
+</section>
