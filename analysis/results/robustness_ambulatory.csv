@@ -1,0 +1,5 @@
+subset,variable,level,raw,adjusted
+ambulatory only,gender,female,0.66,0.81
+ambulatory only,gender,male,1.004,0.796
+ambulatory only,era,2001-10,1.279,0.999
+ambulatory only,era,2016-20,0.584,0.61

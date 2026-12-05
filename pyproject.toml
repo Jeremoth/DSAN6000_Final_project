@@ -9,6 +9,7 @@ dependencies = [
     "python-docx",
     "pyarrow",
     "pyspark==4.3.0",
+    "statsmodels>=0.15.0",
 ]
 
 [tool.uv]

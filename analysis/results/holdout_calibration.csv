@@ -1,0 +1,10 @@
+category,visits,observed,predicted,obs_share_zero,pred_share_zero
+Check-up,258.0,1.461,1.23,0.415,0.37
+Chronic follow-up,9.0,0.556,0.54,0.444,0.614
+Problem / symptom,173.0,0.59,0.456,0.601,0.658
+Inpatient,11.0,0.0,0.793,1.0,0.503
+Emergency,30.0,0.333,0.422,0.667,0.677
+Well child,115.0,0.261,0.472,0.87,0.65
+Pre/postnatal,114.0,0.088,0.105,0.965,0.902
+Procedure / vaccine,90.0,0.111,0.046,0.956,0.955
+ALL (test patients),800.0,0.68,0.616,0.678,0.63

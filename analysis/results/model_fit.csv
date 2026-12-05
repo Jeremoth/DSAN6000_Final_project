@@ -1,0 +1,4 @@
+model,AIC,BIC,alpha,poisson_pearson_dispersion
+Poisson (full),9834.667,9937.235,,1.508
+NB (group only),9811.563,9869.257,0.517,
+NB (full),9636.557,9745.536,0.415,

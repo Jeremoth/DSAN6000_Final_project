@@ -1,0 +1,17 @@
+,IRR,lo95,hi95,p
+Intercept,1.443,0.994,2.093,0.054
+"C(category, Treatment('Check-up'))[T.Chronic follow-up]",0.449,0.321,0.629,0.0
+"C(category, Treatment('Check-up'))[T.Problem / symptom]",0.428,0.336,0.544,0.0
+"C(category, Treatment('Check-up'))[T.Inpatient]",0.642,0.354,1.167,0.146
+"C(category, Treatment('Check-up'))[T.Emergency]",0.375,0.269,0.522,0.0
+"C(category, Treatment('Check-up'))[T.Well child]",0.409,0.242,0.693,0.001
+"C(category, Treatment('Check-up'))[T.Pre/postnatal]",0.099,0.051,0.193,0.0
+"C(category, Treatment('Check-up'))[T.Procedure / vaccine]",0.051,0.025,0.105,0.0
+C(age_band)[T.18-39],1.112,0.848,1.459,0.443
+C(age_band)[T.40-64],1.177,0.846,1.637,0.333
+C(age_band)[T.65+],2.678,1.59,4.511,0.0
+gender[T.male],1.029,0.729,1.453,0.871
+C(era)[T.2001-10],0.941,0.728,1.216,0.641
+C(era)[T.2011-15],0.638,0.494,0.824,0.001
+C(era)[T.2016-20],0.592,0.449,0.782,0.0
+C(era)[T.2021+],0.582,0.43,0.786,0.0
