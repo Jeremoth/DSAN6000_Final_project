@@ -1,0 +1,45 @@
+{
+  "label": "x10",
+  "rows": 44940,
+  "irr": {
+    "Intercept": 1.3457258736995326,
+    "category=Chronic follow-up": 0.44800597953680266,
+    "category=Problem / symptom": 0.42480941955731194,
+    "category=Inpatient": 0.6707194696293027,
+    "category=Emergency": 0.37564217715097975,
+    "category=Well child": 0.4295507392530254,
+    "category=Pre/postnatal": 0.10131181444042972,
+    "category=Procedure / vaccine": 0.05127238180687263,
+    "age_band=18-39": 1.1399052223848865,
+    "age_band=40-64": 1.205944290520686,
+    "age_band=65+": 2.7106152408055215,
+    "gender=male": 1.0779986725570392,
+    "era=2001-10": 0.9437983348359853,
+    "era=2011-15": 0.6604273663659509,
+    "era=2016-20": 0.6146223781478058,
+    "era=2021+": 0.6116493536863474
+  },
+  "adjusted_mean": {
+    "Check-up": 1.2783649458386201,
+    "Chronic follow-up": 0.5727151397659219,
+    "Problem / symptom": 0.5430614706241157,
+    "Inpatient": 0.85742425846554,
+    "Emergency": 0.48020779144829623,
+    "Well child": 0.5491226075201142,
+    "Pre/postnatal": 0.12951347217994774,
+    "Procedure / vaccine": 0.06554481559155756
+  },
+  "raw_mean": {
+    "Check-up": 1.4288926363125352,
+    "Well child": 0.43776824034334766,
+    "Pre/postnatal": 0.1038961038961039,
+    "Chronic follow-up": 0.6928571428571428,
+    "Problem / symptom": 0.5125858123569794,
+    "Emergency": 0.4540540540540541,
+    "Procedure / vaccine": 0.061224489795918366,
+    "Inpatient": 1.1938775510204083
+  },
+  "aic": 98058.6712051463,
+  "deviance": 53305.13934687775,
+  "iterations": 6
+}

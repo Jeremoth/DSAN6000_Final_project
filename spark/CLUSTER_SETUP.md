@@ -37,9 +37,11 @@ done
 curl -s localhost:8080/json/ | grep -E 'aliveworkers|"cores"'   # expect 3 workers, 6 cores
 ```
 All nodes use the system `/usr/bin/python3` (3.12.3) so driver and executors match.
+For `spark/mllib_model.py` (pyspark.ml) install numpy on every node and pandas on the master:
+`sudo apt-get install -y python3-numpy` (all nodes), `sudo apt-get install -y python3-pandas` (master).
 
 ## 3. Run
-Copy the repo to the master (`rsync -az --exclude data --exclude .venv --exclude .git ./ <master>:~/dsan6000-final-project/`), then follow `spark/run_benchmarks.sh` (replicate → weak → strong). S3 access uses `--packages org.apache.hadoop:hadoop-aws:3.5.0` and the instance role.
+Copy the repo to the master (`rsync -az --exclude data --exclude .venv --exclude .git ./ <master>:~/dsan6000-final-project/`), then follow `spark/run_benchmarks.sh` (replicate → weak → strong) and `spark/run_mllib.sh` (UTC pipeline + MLlib model at x1–x1000). S3 access uses `--packages org.apache.hadoop:hadoop-aws:3.5.0` and the instance role.
 
 ## 4. Clean up
 Terminate the workers when done (`aws ec2 terminate-instances --instance-ids ...`). Stopping the Learner Lab session stops the master but **not** S3 storage; delete `s3://<bucket>/final-project/fhir_x*` when no longer needed.

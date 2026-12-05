@@ -1,0 +1,5 @@
+label,master,default_parallelism,executors,visits,medreqs,dup_encounter_ids,orphan_medreqs,total_s,visits_per_s,shuffle_read_mb,shuffle_write_mb,input_mb_all_stages,t_read_encounter,t_read_medreq,t_read_patient,t_write_visits,t_write_aggregates,t_write_medreqs
+utc_x1,spark://172.31.42.234:7077,6,3,4513,3570,0,0,53.74,84.0,0.6,0.6,50.2,22.77,1.12,0.65,10.23,3.75,2.52
+utc_x10,spark://172.31.42.234:7077,6,3,45130,35700,0,0,61.38,735.3,5.9,5.9,506.9,27.02,2.33,0.95,13.17,3.36,4.13
+utc_x100,spark://172.31.42.234:7077,6,3,451300,357000,0,0,92.77,4864.7,136.3,136.3,5056.4,34.28,4.23,1.23,24.52,3.23,6.47
+utc_x1000,spark://172.31.42.234:7077,6,3,4513000,3570000,0,0,300.83,15001.8,1436.9,1436.8,50706.8,61.95,17.03,3.32,101.08,3.82,49.26

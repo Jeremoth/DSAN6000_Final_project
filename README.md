@@ -42,6 +42,16 @@ uv run spark/replicate.py --input data/raw/FHIR --output data/replicated/x10 --f
 
 On the EC2 cluster use `spark/run_benchmarks.sh` (see header comments); plot with `uv run spark/plot_benchmarks.py`.
 
+The count model also runs in Spark MLlib (Poisson GLM, same features, adjusted means by g-computation):
+
+```bash
+uv run spark/mllib_model.py --input data/spark_out/x1/visits --label x1 --master 'local[4]' \
+    --results spark/results/local_test_mllib.csv --coef-out /tmp/mllib_x1.json
+uv run spark/compare_mllib.py spark/results/mllib_x1.json   # vs statsmodels
+```
+
+Cluster run at x1–x1000: `spark/run_mllib.sh`; results in `spark/MLLIB_RESULTS.md`.
+
 ## Layout
 
 ```
