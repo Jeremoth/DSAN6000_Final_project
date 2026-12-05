@@ -1,7 +1,7 @@
 """Medication-request dashboard (DSAN 6000 final project).
 
 Run:  uv run streamlit run app/dashboard.py
-Needs: data/processed/*.csv (eda/build_tables.py) and analysis/results/*.csv (analysis/model.py).
+Needs: the Spark pipeline output in data/spark_out/x1 (spark/pipeline.py) and analysis/results/*.csv (analysis/model.py).
 """
 import sys
 from pathlib import Path
@@ -12,7 +12,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "analysis"))
-from prep import AGE_LABELS, ERA_LABELS, ORDER, load_visits  # noqa: E402
+from prep import AGE_LABELS, ERA_LABELS, ORDER, SPARK_OUT, load_visits  # noqa: E402
 
 RAW, ADJ = "#9aa5b1", "#3b6ea8"
 st.set_page_config(page_title="Medication Requests Dashboard", layout="wide")
@@ -21,7 +21,7 @@ st.set_page_config(page_title="Medication Requests Dashboard", layout="wide")
 @st.cache_data
 def load():
     v = load_visits()
-    mr = pd.read_csv(ROOT / "data/processed/med_requests.csv")
+    mr = pd.read_parquet(SPARK_OUT / "med_requests")
     res = ROOT / "analysis/results"
     tables = {n: pd.read_csv(res / f"{n}.csv") for n in
               ["raw_vs_adjusted", "gaps", "model_fit", "holdout_calibration", "nb_irr"]}
@@ -31,14 +31,14 @@ def load():
 try:
     visits, medreq, T = load()
 except FileNotFoundError as e:
-    st.error(f"Missing input: {e.filename}. Run eda/build_tables.py and analysis/model.py first.")
+    st.error(f"Missing input: {e.filename}. Run spark/pipeline.py (output data/spark_out/x1) and analysis/model.py first.")
     st.stop()
 
 GROUPINGS = {"Visit category": ("category", ORDER), "Sex": ("gender", ["female", "male"]),
              "Era": ("era", ERA_LABELS), "Age band": ("age_band", AGE_LABELS)}
 
 st.title("Medication requests per visit")
-st.caption("Synthetic Synthea FHIR records (109 patients). Figures show how the method works, "
+st.caption("Data: Spark pipeline output (Parquet) from synthetic Synthea FHIR records (109 patients). Figures show how the method works, "
            "not how real hospitals perform. A gap is not evidence of better or worse care.")
 
 tab_over, tab_adj, tab_mix, tab_explore, tab_checks = st.tabs(

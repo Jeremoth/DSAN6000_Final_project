@@ -30,7 +30,9 @@ p.add_argument("--results", default="spark/results/benchmarks.csv")
 p.add_argument("--master", default=None, help="only for local runs, e.g. local[4]")
 args = p.parse_args()
 
-builder = SparkSession.builder.appName(f"medreq-pipeline-{args.label}")
+# UTC so dates/years do not depend on the machine's timezone (matches the pandas EDA)
+builder = (SparkSession.builder.appName(f"medreq-pipeline-{args.label}")
+           .config("spark.sql.session.timeZone", "UTC"))
 if args.master:
     builder = builder.master(args.master)
 spark = builder.getOrCreate()
@@ -115,6 +117,8 @@ by_type = (spark.read.parquet(f"{args.output}/visits")
                 F.avg((F.col("n_medreq") == 0).cast("int")).alias("share_zero"))
            .orderBy(F.desc("visits")))
 timed("write_aggregates", lambda: by_type.write.mode("overwrite").parquet(f"{args.output}/by_type"))
+# request-level table, used by the dashboard's "most requested medications"
+timed("write_medreqs", lambda: medreq.write.mode("overwrite").parquet(f"{args.output}/med_requests"))
 
 total_s = round(time.perf_counter() - t_start, 2)
 

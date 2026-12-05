@@ -9,7 +9,7 @@ Compare   raw mean per group vs. model-adjusted mean (g-computation: every visit
           gets the group, everything else stays as observed), 95% CIs from a
           patient-level cluster bootstrap.
 
-Run after eda/build_tables.py:  uv run analysis/model.py
+Run after the Spark pipeline (spark/pipeline.py --output data/spark_out/x1):  uv run analysis/model.py
 Outputs:  analysis/results/*.csv, analysis/figures/*.png
 """
 import warnings
@@ -30,7 +30,7 @@ N_BOOT = 500
 
 # ---------------------------------------------------------------- data
 d, n_other = load_visits(return_excluded=True)
-print(f"model sample: {len(d):,} visits, {d.pid.nunique()} patients "
+print(f"input: Spark Parquet output; model sample: {len(d):,} visits, {d.pid.nunique()} patients "
       f"(excluded {n_other} 'Other' visits: death certification, rest-home evaluation)")
 
 F_GROUP = "n_medreq ~ C(category, Treatment('Check-up'))"

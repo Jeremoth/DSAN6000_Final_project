@@ -2,12 +2,18 @@
 
 load_visits() returns the modelling sample: one row per visit with the broad
 visit category, age band and era used everywhere in the project.
+
+Input is the Parquet table written by the Spark pipeline (spark/pipeline.py),
+so the chain is FHIR NDJSON -> Spark -> Parquet -> model / dashboard. The pandas EDA table
+(data/processed/encounters.csv) can be passed instead for comparison; on the
+original data the two are identical.
 """
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+SPARK_OUT = ROOT / "data/spark_out/x1"   # spark/pipeline.py --output
 
 CATEGORY = {
     "Check-up": ["General examination of patient (procedure)", "Encounter for check up (procedure)",
@@ -41,8 +47,9 @@ def categorize(enc_class, enc_type):
     return _LOOKUP.get(enc_type, "Other")
 
 
-def load_visits(path=ROOT / "data/processed/encounters.csv", return_excluded=False):
-    e = pd.read_csv(path)
+def load_visits(path=SPARK_OUT / "visits", return_excluded=False):
+    path = Path(path)
+    e = pd.read_csv(path) if path.suffix == ".csv" else pd.read_parquet(path)
     e["category"] = [categorize(c, t) for c, t in zip(e.enc_class, e.enc_type)]
     n_other = int((e.category == "Other").sum())
     e["age_band"] = pd.cut(e.age_at_visit, AGE_BINS, labels=AGE_LABELS)

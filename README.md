@@ -17,13 +17,21 @@ Environment: `uv sync` (pandas, matplotlib, python-docx, pyspark 4.3.0). Spark a
 
 ## Model and dashboard
 
+The model and dashboard read the **Spark pipeline's Parquet output**, so the whole chain is
+FHIR NDJSON → Spark → Parquet → model / dashboard:
+
 ```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21
+uv run spark/pipeline.py --input data/raw/FHIR --output data/spark_out/x1 --label x1 \
+    --master 'local[4]' --results spark/results/local_test.csv
 uv run analysis/model.py         # NB model, raw vs adjusted means, checks -> analysis/results/
 uv run analysis/figures.py       # -> analysis/figures/*.png
 uv run streamlit run app/dashboard.py   # dashboard at http://localhost:8501
 ```
 
-Results summary: `analysis/RESULTS.md`. Visit categories, age bands and eras are defined once in `analysis/prep.py`.
+The Spark session runs in UTC, and on the original data its output is identical to the pandas EDA table
+(`eda/build_tables.py`). Results summary: `analysis/RESULTS.md`. Visit categories, age bands and eras
+are defined once in `analysis/prep.py`.
 
 ## Spark pipeline
 
