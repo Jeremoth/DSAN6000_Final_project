@@ -5,7 +5,7 @@
 <tr><th>Check</th><th>What we did</th><th>Result</th></tr>
 <tr><td>Ambulatory only</td><td>Refit without emergency and inpatient visits</td><td>Same story: sex 0.80 vs. 0.81 adjusted; era gap 0.39</td></tr>
 <tr><td>Patient hold-out</td><td>Train on 88 patients, predict 21 unseen ones (800 visits)</td><td>Mean 0.68 vs. 0.62 predicted; zeros 68% vs. 63%</td></tr>
-<tr><td>Spark MLlib</td><td>Refit the model in Spark on 1× to 1000× copies (Poisson)</td><td>Same estimates to 11 decimals; 4.5M visits in 101 s</td></tr>
+<tr><td>Spark MLlib</td><td>Refit the model in Spark on 1× to 1000× copies (Poisson)</td><td>Same estimates to 10 decimals; 4.5M visits in 101 s</td></tr>
 <tr><td>Weak spot</td><td>Small categories with few held-out patients</td><td class="hl">Inpatient and follow-up predictions unreliable</td></tr>
 </table>
 <p class="small">Patients never appear in both training and test data. MLlib has no negative binomial; its adjusted means are within 0.03 of ours.</p>

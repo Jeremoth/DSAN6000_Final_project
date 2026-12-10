@@ -130,7 +130,7 @@ aside { display: none; }
 
 <section id="optimize" class="alt">
 <p class="eyebrow">Spark on AWS · 1 master + 3 workers</p>
-<h2>Same PySpark code from 27 MB to 11 GB</h2>
+<h2>Same PySpark code from 11 MB to 11 GB</h2>
 <div class="fig rise d1" style="align-self:center"><img src="img/spark_before_after.png" alt="Left: pipeline runtime before and after optimization at four data sizes on 6 cores: 54 vs 52 s at x1, 61 vs 59 s at x10, 93 vs 73 s at x100, 309 vs 186 s at x1000. Right: x1000 runtime by cores, before 381, 279, 267 s and after 265, 203, 186 s at 2, 4, 6 cores." style="width:1240px;height:489px"></div>
 <p style="font-size:26px">FHIR JSON from S3 → flatten and check → count requests per visit (zeros kept) → Parquet; output matches pandas visit for visit. An explicit schema and a single JSON parse make ×1000 1.7× faster.</p>
 <aside>The pipeline is PySpark: read the FHIR JSON from S3, flatten it, count requests per visit, write Parquet. On the original data it matches our pandas version exactly. To test scale we made copies up to a thousand times, 11 gigabytes, on a three-worker cluster. Our first version read the JSON four times; giving Spark the schema and parsing once cut the biggest run from 309 to 186 seconds, with identical output.</aside>
@@ -171,7 +171,7 @@ aside { display: none; }
 </div>
 <div class="fig rise d2" style="flex:1"><img src="img/gap_shrinkage.png" alt="Bar chart of raw versus adjusted gaps. Male minus female: raw 0.38, adjusted 0.02, 6 percent remains. 2001–10 minus 2016–20: raw 0.64, adjusted 0.36, 57 percent remains. Check-up minus problem/symptom: raw 0.92, adjusted 0.74, 80 percent remains. Inpatient minus emergency: raw 0.74, adjusted 0.34, 46 percent remains, with a wide interval crossing zero." style="width:1000px;height:420px"></div>
 </div>
-<aside>This chart is the heart of the project. Grey is the raw gap, blue the gap after adjustment. Men seem to get 0.38 more requests per visit, but once visit type, age and era are equal the gap is basically zero: it came from women’s prenatal visits. The drop after 2010 shrinks by almost half but stays clearly above zero.</aside>
+<aside>This chart is the heart of the project. Grey is the raw gap, blue the gap after adjustment. Men seem to get 0.38 more requests per visit, but once visit type, age and era are equal the gap is close to zero. Women’s prenatal visits explain part of it; visit type, age and era together explain the rest. The drop after 2010 shrinks by almost half but stays clearly above zero.</aside>
 </section>
 
 <section id="category" class="alt">
@@ -195,7 +195,7 @@ aside { display: none; }
 <tr><th>Check</th><th>What we did</th><th>Result</th></tr>
 <tr><td>Ambulatory only</td><td>Refit without emergency and inpatient visits</td><td>Same story: sex 0.80 vs. 0.81 adjusted; era gap 0.39</td></tr>
 <tr><td>Patient hold-out</td><td>Train on 88 patients, predict 21 unseen ones (800 visits)</td><td>Mean 0.68 vs. 0.62 predicted; zeros 68% vs. 63%</td></tr>
-<tr><td>Spark MLlib</td><td>Refit the model in Spark on 1× to 1000× copies (Poisson)</td><td>Same estimates to 11 decimals; 4.5M visits in 101 s</td></tr>
+<tr><td>Spark MLlib</td><td>Refit the model in Spark on 1× to 1000× copies (Poisson)</td><td>Same estimates to 10 decimals; 4.5M visits in 101 s</td></tr>
 <tr><td>Weak spot</td><td>Small categories with few held-out patients</td><td class="hl">Inpatient and follow-up predictions unreliable</td></tr>
 </table>
 <p class="small">Patients never appear in both training and test data. MLlib has no negative binomial; its adjusted means are within 0.03 of ours.</p>

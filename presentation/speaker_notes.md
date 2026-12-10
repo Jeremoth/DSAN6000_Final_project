@@ -12,7 +12,7 @@ A raw gap mixes two things: what kind of visit it was and who the patient was. O
 
 The course extract is small: 109 synthetic patients. We kept zero-request visits, which are 60 percent of the data. Our proposal wanted a hospital comparison, but EDA showed only three providers see ten or more patients, so a hospital effect would just be a patient effect. We switched to visit types, as the proposal allowed.
 
-## 4. Same PySpark code from 27 MB to 11 GB  (~31 s)
+## 4. Same PySpark code from 11 MB to 11 GB  (~31 s)
 
 The pipeline is PySpark: read the FHIR JSON from S3, flatten it, count requests per visit, write Parquet. On the original data it matches our pandas version exactly. To test scale we made copies up to a thousand times, 11 gigabytes, on a three-worker cluster. Our first version read the JSON four times; giving Spark the schema and parsing once cut the biggest run from 309 to 186 seconds, with identical output.
 
@@ -20,9 +20,9 @@ The pipeline is PySpark: read the FHIR JSON from S3, flatten it, count requests 
 
 Poisson assumes variance equals the mean; ours is half again bigger, so we use negative binomial. One patient has many visits, so standard errors are clustered by patient. The adjusted mean asks: if every visit had the same age, sex and era mix, what would each group average? Confidence intervals come from resampling whole patients 500 times.
 
-## 6. Some gaps vanish once patients are made comparable  (~26 s)
+## 6. Some gaps vanish once patients are made comparable  (~31 s)
 
-This chart is the heart of the project. Grey is the raw gap, blue the gap after adjustment. Men seem to get 0.38 more requests per visit, but once visit type, age and era are equal the gap is basically zero: it came from women’s prenatal visits. The drop after 2010 shrinks by almost half but stays clearly above zero.
+This chart is the heart of the project. Grey is the raw gap, blue the gap after adjustment. Men seem to get 0.38 more requests per visit, but once visit type, age and era are equal the gap is close to zero. Women’s prenatal visits explain part of it; visit type, age and era together explain the rest. The drop after 2010 shrinks by almost half but stays clearly above zero.
 
 ## 7. Visit-type differences are mostly real  (~23 s)
 
