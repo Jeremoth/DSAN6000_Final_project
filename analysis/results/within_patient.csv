@@ -1,0 +1,15 @@
+model,category_vs_checkup,rate_ratio,lo95,hi95
+without patient effects,Chronic follow-up,0.445,0.318,0.622
+without patient effects,Problem / symptom,0.421,0.335,0.529
+without patient effects,Inpatient,0.665,0.377,1.175
+without patient effects,Emergency,0.366,0.267,0.502
+without patient effects,Well child,0.457,0.271,0.77
+without patient effects,Pre/postnatal,0.094,0.047,0.189
+without patient effects,Procedure / vaccine,0.051,0.025,0.106
+within patient (patient fixed effects),Chronic follow-up,0.368,0.258,0.525
+within patient (patient fixed effects),Problem / symptom,0.463,0.359,0.599
+within patient (patient fixed effects),Inpatient,0.492,0.32,0.755
+within patient (patient fixed effects),Emergency,0.401,0.282,0.57
+within patient (patient fixed effects),Well child,0.474,0.295,0.762
+within patient (patient fixed effects),Pre/postnatal,0.103,0.05,0.209
+within patient (patient fixed effects),Procedure / vaccine,0.053,0.024,0.116

@@ -1,4 +1,4 @@
-# Final presentation (5 minutes, 9 slides)
+# Final presentation (5 minutes, 10 slides)
 
 - `slides.pdf`: the deck as presented (1920×1080 per page)
 - `speaker_notes.md`: what to say on each slide, with rough timings (about 4 minutes in all)

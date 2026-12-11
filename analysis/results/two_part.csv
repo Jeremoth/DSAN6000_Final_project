@@ -1,0 +1,9 @@
+category,visits,share_any,mean_if_any,mean,share_any_new
+Check-up,1779,0.634,2.254,1.429,0.023
+Chronic follow-up,140,0.636,1.09,0.693,0.264
+Problem / symptom,874,0.36,1.422,0.513,0.265
+Inpatient,98,0.582,2.053,1.194,0.082
+Emergency,185,0.395,1.151,0.454,0.319
+Well child,466,0.197,2.217,0.438,0.009
+Pre/postnatal,462,0.041,2.526,0.104,0.0
+Procedure / vaccine,490,0.031,2.0,0.061,0.0

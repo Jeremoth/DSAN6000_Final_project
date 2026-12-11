@@ -18,6 +18,7 @@ BLOBS = {
     "0686a04019b084b3dd65bce39a6ce1ba": "img/gap_shrinkage.png",
     "c6f7d6d8ec59616c28b1ecf8628c068c": "img/category_raw_vs_adjusted.png",
     "669c728431abafa3e0ac069543a8254a": "img/spark_before_after.png",
+    "c64d1d5f762a5874f40faab713bf183e": "img/renewal_by_category.png",
 }
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 

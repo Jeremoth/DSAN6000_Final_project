@@ -1,0 +1,5 @@
+predictors,mcfadden_r2,parameters
+visit type,0.164,8
+"visit type + age, sex, era",0.187,16
+patient identity,0.279,109
+patient identity + visit type,0.366,116

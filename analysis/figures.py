@@ -68,3 +68,20 @@ ax.legend(frameon=False, fontsize=7, loc="lower center", bbox_to_anchor=(0.5, 1.
 fig.tight_layout()
 fig.savefig(FIG / "gap_shrinkage.png")
 print("saved", *sorted(p.name for p in FIG.glob("*.png")))
+
+# ---- Fig 4: renewed vs new requests per visit, by visit category
+r = pd.read_csv(RES / "renewal_by_category.csv").iloc[::-1].reset_index(drop=True)
+NEW = "#E07B39"
+fig, ax = plt.subplots(figsize=(6.4, 3.6))
+ax.barh(r.index, r.renewed_per_visit, color=ADJ, height=0.6, label="renewal (same drug as an earlier visit)")
+ax.barh(r.index, r.new_per_visit, left=r.renewed_per_visit, color=NEW, height=0.6, label="new drug for this patient")
+for i, row in r.iterrows():
+    if row.requests >= 40:
+        ax.text(row.renewed_per_visit + row.new_per_visit + 0.03, i, f"{row.renewal_share:.0%} renewed",
+                va="center", fontsize=7, color="#4A5568")
+ax.set_yticks(r.index, [f"{c}  (n={n:,})" for c, n in zip(r.category, r.visits)])
+ax.set_xlabel("medication requests per visit")
+ax.set_xlim(0, 1.75)
+ax.legend(frameon=False, fontsize=7, loc="lower right")
+fig.tight_layout()
+fig.savefig(FIG / "renewal_by_category.png")

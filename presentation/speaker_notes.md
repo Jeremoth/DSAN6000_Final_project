@@ -24,14 +24,18 @@ Poisson assumes variance equals the mean; ours is half again bigger, so we use n
 
 This chart is the heart of the project. Grey is the raw gap, blue the gap after adjustment. Men seem to get 0.38 more requests per visit, but once visit type, age and era are equal the gap is close to zero. Women’s prenatal visits explain part of it; visit type, age and era together explain the rest. The drop after 2010 shrinks by almost half but stays clearly above zero.
 
-## 7. Visit-type differences are mostly real  (~23 s)
+## 7. Visit-type differences are mostly real  (~21 s)
 
-Here the adjustment barely moves things. Check-ups still average far more requests than problem visits after we equalise patients; that is the visit itself, likely repeat prescriptions for chronic conditions such as hypertension. The inpatient interval is huge because a few patients account for those visits, so we do not interpret it.
+Here the adjustment barely moves things. Check-ups still average far more requests than problem visits after we equalise patients; that is the visit itself, and the next slide shows why. The inpatient interval is huge because a few patients account for those visits, so we do not interpret it.
 
-## 8. The conclusions hold up  (~26 s)
+## 8. Check-ups renew; problem visits start new drugs  (~37 s)
+
+We also looked at what is prescribed, not just how much. A renewal means the patient already had that drug at an earlier visit. At check-ups, 97 percent of requests are renewals, like blood pressure pills. At problem and emergency visits, most are new drugs. And when we compare visits of the same patient, a problem visit still gets less than half the requests of a check-up. So the visit-type gap is not about who the patient is, even things we did not measure.
+
+## 9. The conclusions hold up  (~26 s)
 
 Dropping emergency and inpatient visits does not change the sex or era results. On a fifth of patients held out entirely, the model predicts their average and their share of zero visits reasonably well. We also refit the model inside Spark MLlib: on four and a half million visits it gives the same answer. Small categories like inpatient stay unreliable.
 
-## 9. Raw gaps mix up the visit and the patient. Adjust before you compare.  (~16 s)
+## 10. Raw gaps mix up the visit and the patient. Adjust before you compare.  (~16 s)
 
 Our lesson: a raw comparison mixes what the visit is with who the patient is, and adjusting can change the story. The data is synthetic, so this shows the method, not real hospital behavior. Thank you.
