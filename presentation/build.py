@@ -24,7 +24,7 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 deck = json.loads((HERE / "deck.json").read_text())
 fonts = sorted({f["href"] for f in deck["faces"].values() if "href" in f})
-sections, notes = [], [f"# {deck['title']}: speaker notes\n"]
+sections, notes, pairs = [], [f"# {deck['title']}: speaker notes\n"], []
 for i, sid in enumerate(deck["order"], 1):
     s = (HERE / "slides" / f"{sid}.html").read_text()
     s = re.sub(r"/_blob/([0-9a-f]+)", lambda m: BLOBS[m.group(1)], s)
@@ -33,6 +33,7 @@ for i, sid in enumerate(deck["order"], 1):
     words = len(aside.group(1).split()) if aside else 0
     notes.append(f"## {i}. {html.unescape(title)}  (~{round(words / 2.3)} s)\n\n{aside.group(1).strip() if aside else ''}\n")
     sections.append(s)
+    pairs.append((i, s, aside.group(1).strip() if aside else ""))
 
 page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{deck['title']}</title>
@@ -54,4 +55,39 @@ aside {{ display: none; }}
 subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
                 "--virtual-time-budget=8000", f"--print-to-pdf={HERE / 'slides.pdf'}",
                 (HERE / "slides.html").as_uri()], check=True, capture_output=True)
-print("wrote slides.html, slides.pdf, speaker_notes.md")
+
+# slides with the script beside them (one slide per page), for rehearsal or a second screen
+cards = []
+for i, s, note in pairs:
+    who = re.match(r"\[(\w+)\]\s*", note)
+    body = note[who.end():] if who else note
+    body = re.sub(r"\(([^)]*)\)", r'<em>(\1)</em>', body)
+    cards.append(f'''<div class="page"><div class="slide"><div class="scale">{s}</div></div>
+<div class="note"><div class="who">{i} · {who.group(1) if who else ""}</div><p>{body}</p></div></div>''')
+book = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>{deck['title']}: slides and script</title>
+{''.join(f'<link rel="stylesheet" href="{h}">' for h in fonts)}
+<style>
+{(HERE / 'deck.css').read_text()}
+@page {{ size: 1920px 1080px; margin: 0; }}
+html, body {{ margin: 0; background: #fff; }}
+.page {{ width: 1920px; height: 1080px; display: flex; gap: 48px; padding: 56px; box-sizing: border-box;
+         align-items: center; break-after: page; font-family: 'Inter', Arial, sans-serif; }}
+.slide {{ flex: 0 0 1152px; height: 648px; overflow: hidden; box-shadow: 0 0 0 2px #CFCBC0; }}
+.scale {{ width: 1920px; height: 1080px; transform: scale(0.6); transform-origin: 0 0; }}
+.scale section {{ width: 1920px; height: 1080px; box-sizing: border-box; overflow: hidden; }}
+.scale aside {{ display: none; }}
+.rise {{ animation: none; }}
+.note {{ flex: 1; display: flex; flex-direction: column; gap: 20px; }}
+.note .who {{ font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 600; font-size: 26px;
+              letter-spacing: .06em; text-transform: uppercase; color: #3B6EA8; }}
+.note p {{ font-size: 25px; line-height: 1.5; color: #14213D; }}
+.note em {{ color: #E07B39; font-style: normal; font-weight: 600; }}
+</style></head><body>
+{chr(10).join(cards)}
+</body></html>"""
+(HERE / "slides_with_script.html").write_text(book)
+subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+                "--virtual-time-budget=8000", f"--print-to-pdf={HERE / 'slides_with_script.pdf'}",
+                (HERE / "slides_with_script.html").as_uri()], check=True, capture_output=True)
+print("wrote slides.html, slides.pdf, speaker_notes.md, slides_with_script.pdf")

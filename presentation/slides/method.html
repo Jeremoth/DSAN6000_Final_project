@@ -20,5 +20,5 @@
 <p class="small" style="margin-top:24px">Age matters most: visits at 65+ have 2.7× the requests of visits under 18 (95% CI 1.6–4.5).</p>
 </div>
 </div>
-<aside>Poisson assumes variance equals the mean; ours is half again bigger, so we use negative binomial. One patient has many visits, so standard errors are clustered by patient. The adjusted mean asks: if every visit had the same age, sex and era mix, what would each group average? Confidence intervals come from resampling whole patients 500 times.</aside>
+<aside>[Tianyu] Thanks, Jeremy. Our data has lots of zeros and a few big counts, too spread out for Poisson, so we used a negative binomial model. One patient can have over a hundred visits, so we group visits by patient. The key idea is the adjusted mean: what if every group had the same age, sex and era mix? Same kind of table.</aside>
 </section>

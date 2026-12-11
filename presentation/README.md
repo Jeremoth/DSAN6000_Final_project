@@ -1,7 +1,8 @@
 # Final presentation (5 minutes, 10 slides)
 
 - `slides.pdf`: the deck as presented (1920×1080 per page)
-- `speaker_notes.md`: what to say on each slide, with rough timings (about 4 minutes in all)
+- `speaker_notes.md`: the script for each slide, with rough timings (about 5 minutes in all)
+- `slides_with_script.pdf`: each slide with its script beside it, for rehearsal
 - `slides.html`: the same deck as one standalone page (open in a browser)
 - Source: `deck.json` (slide order), `deck.css` (shared style), `slides/*.html` (one file per slide), `img/` (figures)
 

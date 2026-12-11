@@ -9,5 +9,5 @@
 <tr><td>Weak spot</td><td>Small categories with few held-out patients</td><td class="hl">Inpatient and follow-up predictions unreliable</td></tr>
 </table>
 <p class="small">Patients never appear in both training and test data. MLlib has no negative binomial; its adjusted means are within 0.03 of ours.</p>
-<aside>Dropping emergency and inpatient visits does not change the sex or era results. On a fifth of patients held out entirely, the model predicts their average and their share of zero visits reasonably well. We also refit the model inside Spark MLlib: on four and a half million visits it gives the same answer. Small categories like inpatient stay unreliable.</aside>
+<aside>[Tianyu] Our checks hold up: dropping emergency visits changes nothing, the model predicts unseen patients well, and Spark MLlib gives the same answer on four and a half million visits.</aside>
 </section>

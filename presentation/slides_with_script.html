@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>DSAN 6000 Final Presentation: slides and script</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap">
+<style>
+:root {
+  --ink: #14213D;
+  --paper: #F7F6F2;
+  --paper-2: #ECEAE3;
+  --accent: #3B6EA8;
+  --body: #4A5568;
+  --muted: #6B7685;
+}
+
+section {
+  padding: 128px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+section.alt { background: var(--paper-2); }
+section.statement { background: var(--accent); color: var(--paper); justify-content: center; }
+
+h1, h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; margin: 0; color: var(--ink); }
+h1 { font-size: 96px; font-weight: 700; line-height: 1.05; }
+h2 { font-size: 64px; font-weight: 600; line-height: 1.1; }
+h3 { font-size: 30px; font-weight: 600; line-height: 1.2; }
+p { margin: 0; font-size: 30px; line-height: 1.4; color: var(--body); }
+
+.eyebrow { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 24px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 40px; line-height: 1.3; color: var(--ink); }
+.small { font-size: 24px; color: var(--muted); }
+
+/* stat cards */
+.stats { display: flex; gap: 32px; }
+.stat { flex: 1; background: #FFFFFF; border-radius: 16px; padding: 36px 40px; display: flex; flex-direction: column; gap: 8px; }
+.stat .num { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 64px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+.stat .lbl { font-size: 24px; color: var(--body); line-height: 1.35; }
+
+/* figure + text layout */
+.split { display: flex; gap: 56px; align-items: center; flex: 1; }
+.split .text { flex: 0 0 560px; display: flex; flex-direction: column; gap: 28px; }
+.fig { background: #FFFFFF; border-radius: 16px; padding: 24px; display: flex; justify-content: center; align-items: center; }
+.fig img { object-fit: contain; }
+
+/* bullet-free point list */
+.points { display: flex; flex-direction: column; gap: 24px; }
+.point { display: flex; gap: 20px; align-items: baseline; }
+.point .k { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 30px; font-weight: 700; color: var(--accent); flex: 0 0 48px; }
+.point p { font-size: 30px; }
+
+/* pipeline flow */
+.flow { display: flex; align-items: stretch; gap: 0; }
+.step { flex: 1; background: #FFFFFF; padding: 32px 28px; display: flex; flex-direction: column; gap: 12px; border-left: 6px solid var(--accent); }
+.step + .step { margin-left: 24px; }
+.step p { font-size: 24px; }
+
+/* tables */
+table { border-collapse: collapse; width: 100%; font-size: 26px; }
+th { text-align: left; font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 600; color: var(--ink); border-bottom: 3px solid var(--ink); padding: 14px 16px; }
+td { padding: 14px 16px; border-bottom: 1px solid #CFCBC0; color: var(--body); }
+td.hl { color: var(--accent); font-weight: 600; }
+
+/* cover */
+section.cover { justify-content: space-between; background: var(--ink); }
+section.cover h1 { color: var(--paper); max-width: 1500px; }
+section.cover .sub { font-size: 40px; color: #BFD0E6; line-height: 1.3; }
+section.cover .meta { font-size: 30px; color: #D5DCE6; }
+section.cover .eyebrow { color: #9DBCE0; }
+
+section.statement h2 { color: var(--paper); font-size: 72px; max-width: 1500px; }
+section.statement p { color: #E4ECF6; font-size: 40px; }
+
+/* arrival motion */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.rise { animation: rise 0.6s ease-out both; }
+.d1 { animation-delay: 0.15s; }
+.d2 { animation-delay: 0.3s; }
+.d3 { animation-delay: 0.45s; }
+
+@page { size: 1920px 1080px; margin: 0; }
+html, body { margin: 0; background: #fff; }
+.page { width: 1920px; height: 1080px; display: flex; gap: 48px; padding: 56px; box-sizing: border-box;
+         align-items: center; break-after: page; font-family: 'Inter', Arial, sans-serif; }
+.slide { flex: 0 0 1152px; height: 648px; overflow: hidden; box-shadow: 0 0 0 2px #CFCBC0; }
+.scale { width: 1920px; height: 1080px; transform: scale(0.6); transform-origin: 0 0; }
+.scale section { width: 1920px; height: 1080px; box-sizing: border-box; overflow: hidden; }
+.scale aside { display: none; }
+.rise { animation: none; }
+.note { flex: 1; display: flex; flex-direction: column; gap: 20px; }
+.note .who { font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 600; font-size: 26px;
+              letter-spacing: .06em; text-transform: uppercase; color: #3B6EA8; }
+.note p { font-size: 25px; line-height: 1.5; color: #14213D; }
+.note em { color: #E07B39; font-style: normal; font-weight: 600; }
+</style></head><body>
+<div class="page"><div class="slide"><div class="scale"><section id="cover" class="cover" data-transition="fade">
+<p class="eyebrow">DSAN 6000 · Final Project · December 2026</p>
+<div style="display:flex;flex-direction:column;gap:32px">
+<h1 class="rise">Making Sense of Differences in Medication Requests</h1>
+<p class="sub rise d1">How much of a gap is real, and how much is just who the patients are?</p>
+</div>
+<p class="meta">Jeremy Han · Tianyu Zhao</p>
+<aside>[Jeremy] Hi, I'm Jeremy, and this is Tianyu. Hospitals store medical records in a standard format called FHIR. Our goal was to build a reusable Spark pipeline that takes those records and answers questions like: why do some visits get more medications than others? We tested it on one question. And here's a fun fact from our data: men get about 60% more medication requests per visit than women. Are doctors treating men differently? (pause) Spoiler: not really.</aside>
+</section>
+</div></div>
+<div class="note"><div class="who">1 · Jeremy</div><p>Hi, I'm Jeremy, and this is Tianyu. Hospitals store medical records in a standard format called FHIR. Our goal was to build a reusable Spark pipeline that takes those records and answers questions like: why do some visits get more medications than others? We tested it on one question. And here's a fun fact from our data: men get about 60% more medication requests per visit than women. Are doctors treating men differently? <em>(pause)</em> Spoiler: not really.</p></div></div>
+<div class="page"><div class="slide"><div class="scale"><section id="question" class="alt">
+<p class="eyebrow">The question</p>
+<h2>Is a higher request count about the visit, or about the patient?</h2>
+<p class="lede" style="max-width:1500px">Two groups of visits can differ simply because their patients differ: older, sicker, or seen in a different era.</p>
+<div class="points" style="margin-top:24px">
+<div class="point rise"><span class="k">1</span><p>Count distinct medication requests per visit, keeping visits with none.</p></div>
+<div class="point rise d1"><span class="k">2</span><p>Compare groups on raw averages.</p></div>
+<div class="point rise d2"><span class="k">3</span><p>Re-compare with everyone given the same age, sex and era mix, and see how much of each gap is left.</p></div>
+</div>
+<aside>[Jeremy] The problem is that a raw average mixes two things: what kind of visit it was, and who walked in the door. It's like comparing two restaurants. One has higher bills, but maybe it just gets more big groups. You need to compare the same kind of table. So our pipeline counts requests per visit, including zeros, compares raw averages, then gives every group the same age, sex and era mix, and sees what's left.</aside>
+</section>
+</div></div>
+<div class="note"><div class="who">2 · Jeremy</div><p>The problem is that a raw average mixes two things: what kind of visit it was, and who walked in the door. It's like comparing two restaurants. One has higher bills, but maybe it just gets more big groups. You need to compare the same kind of table. So our pipeline counts requests per visit, including zeros, compares raw averages, then gives every group the same age, sex and era mix, and sees what's left.</p></div></div>
+<div class="page"><div class="slide"><div class="scale"><section id="data">
+<p class="eyebrow">Data</p>
+<h2>Synthetic FHIR records, flattened to one row per visit</h2>
+<div class="stats">
+<div class="stat rise"><span class="num">109</span><span class="lbl">patients (Synthea, Los Angeles area)</span></div>
+<div class="stat rise d1"><span class="num">4,513</span><span class="lbl">visits, 1950–2022</span></div>
+<div class="stat rise d2"><span class="num">3,570</span><span class="lbl">medication requests</span></div>
+<div class="stat rise d3"><span class="num">60%</span><span class="lbl">of visits have zero requests</span></div>
+</div>
+<div class="points">
+<div class="point"><span class="k">→</span><p>Every integrity check passed: no duplicate IDs, no requests pointing to a missing visit or patient.</p></div>
+<div class="point"><span class="k">→</span><p>Counts are over-dispersed: variance 1.50 vs. mean 0.79.</p></div>
+<div class="point"><span class="k">→</span><p>Only 3 of 144 providers see 10+ patients, so we compare <b>visit types</b>, not hospitals.</p></div>
+</div>
+<p class="small">Source: course dataset, s3://dsan6000-final/healthcare/FHIR (Encounter, MedicationRequest, Patient)</p>
+<aside>[Jeremy] For testing, we used synthetic FHIR data: 109 patients and about 4,500 visits. It's fake, but it's in the same format as real hospital exports. Sixty percent of visits have no requests, and we kept them. We wanted to compare hospitals, but only 3 of 144 providers see ten or more patients. So we compared visit types instead.</aside>
+</section>
+</div></div>
+<div class="note"><div class="who">3 · Jeremy</div><p>For testing, we used synthetic FHIR data: 109 patients and about 4,500 visits. It's fake, but it's in the same format as real hospital exports. Sixty percent of visits have no requests, and we kept them. We wanted to compare hospitals, but only 3 of 144 providers see ten or more patients. So we compared visit types instead.</p></div></div>
+<div class="page"><div class="slide"><div class="scale"><section id="optimize" class="alt">
+<p class="eyebrow">Spark on AWS · 1 master + 3 workers</p>
+<h2>Same PySpark code from 11 MB to 11 GB</h2>
+<div class="fig rise d1" style="align-self:center"><img src="img/spark_before_after.png" alt="Left: pipeline runtime before and after optimization at four data sizes on 6 cores: 54 vs 52 s at x1, 61 vs 59 s at x10, 93 vs 73 s at x100, 309 vs 186 s at x1000. Right: x1000 runtime by cores, before 381, 279, 267 s and after 265, 203, 186 s at 2, 4, 6 cores." style="width:1240px;height:489px"></div>
+<p style="font-size:26px">FHIR JSON from S3 → flatten and check → count requests per visit (zeros kept) → Parquet; output matches pandas visit for visit. An explicit schema and a single JSON parse make ×1000 1.7× faster.</p>
+<aside>[Jeremy] A real hospital has far more data than our 11 megabytes. So we copied it a thousand times, to 11 gigabytes. That's bigger than the memory of any one machine in our cluster, so the work has to be split up. We ran it on AWS with one master and three workers. Look at the left chart. (sweep left to right) The data grew a thousand times, but the runtime only grew about three and a half times. At small sizes, most of the time is just starting Spark. Our first version was slow for a simple reason: it read the same JSON again and again, about four times in total. Spark was even scanning all the data just to guess its structure. So we gave it a fixed schema, parsed the JSON once and kept it in memory. Data read from storage dropped from 50 gigabytes to 13, and the biggest run went from 309 seconds to 186. (point at the last pair of bars) On the right: more cores help, from 265 seconds on two cores to 186 on six. And we checked the output row by row: identical. So the pipeline scales. Now Tianyu will show what it found.</aside>
+</section>
+</div></div>
+<div class="note"><div class="who">4 · Jeremy</div><p>A real hospital has far more data than our 11 megabytes. So we copied it a thousand times, to 11 gigabytes. That's bigger than the memory of any one machine in our cluster, so the work has to be split up. We ran it on AWS with one master and three workers. Look at the left chart. <em>(sweep left to right)</em> The data grew a thousand times, but the runtime only grew about three and a half times. At small sizes, most of the time is just starting Spark. Our first version was slow for a simple reason: it read the same JSON again and again, about four times in total. Spark was even scanning all the data just to guess its structure. So we gave it a fixed schema, parsed the JSON once and kept it in memory. Data read from storage dropped from 50 gigabytes to 13, and the biggest run went from 309 seconds to 186. <em>(point at the last pair of bars)</em> On the right: more cores help, from 265 seconds on two cores to 186 on six. And we checked the output row by row: identical. So the pipeline scales. Now Tianyu will show what it found.</p></div></div>
+<div class="page"><div class="slide"><div class="scale"><section id="method" class="alt" data-transition="fade">
+<p class="eyebrow">Model</p>
+<h2>Negative binomial, adjusted for age, sex and era</h2>
+<div class="split">
+<div class="text">
+<div class="points">
+<div class="point"><span class="k">1</span><p>8 broad visit categories, fixed before fitting.</p></div>
+<div class="point"><span class="k">2</span><p>Standard errors clustered by patient.</p></div>
+<div class="point"><span class="k">3</span><p><b>Adjusted mean</b>: give every visit the same group, keep everything else, average the predictions.</p></div>
+<div class="point"><span class="k">4</span><p>95% CIs from a 500-draw patient bootstrap.</p></div>
+</div>
+</div>
+<div style="flex:1">
+<table>
+<tr><th>Model</th><th>AIC</th><th>Note</th></tr>
+<tr><td>Poisson</td><td>9,835</td><td>dispersion 1.51, too spread out</td></tr>
+<tr><td>NB, group only</td><td>9,812</td><td>α = 0.52</td></tr>
+<tr><td class="hl">NB, full model</td><td class="hl">9,637</td><td class="hl">best AIC and BIC</td></tr>
+</table>
+<p class="small" style="margin-top:24px">Age matters most: visits at 65+ have 2.7× the requests of visits under 18 (95% CI 1.6–4.5).</p>
+</div>
+</div>
+<aside>[Tianyu] Thanks, Jeremy. Our data has lots of zeros and a few big counts, too spread out for Poisson, so we used a negative binomial model. One patient can have over a hundred visits, so we group visits by patient. The key idea is the adjusted mean: what if every group had the same age, sex and era mix? Same kind of table.</aside>
+</section>
+</div></div>
+<div class="note"><div class="who">5 · Tianyu</div><p>Thanks, Jeremy. Our data has lots of zeros and a few big counts, too spread out for Poisson, so we used a negative binomial model. One patient can have over a hundred visits, so we group visits by patient. The key idea is the adjusted mean: what if every group had the same age, sex and era mix? Same kind of table.</p></div></div>
+<div class="page"><div class="slide"><div class="scale"><section id="sex">
+<p class="eyebrow">Finding 1</p>
+<h2>Some gaps vanish once patients are made comparable</h2>
+<div class="split">
+<div class="text">
+<div class="stat rise"><span class="num">6% left</span><span class="lbl">Men vs. women: 0.38 → 0.02 requests per visit. Women’s visits include all 462 pre/postnatal visits, which rarely involve prescriptions.</span></div>
+<div class="stat rise d1"><span class="num">57% left</span><span class="lbl">2001–10 vs. 2016–20: 0.64 → 0.36. The post-2010 drop is partly visit mix, but real.</span></div>
+</div>
+<div class="fig rise d2" style="flex:1"><img src="img/gap_shrinkage.png" alt="Bar chart of raw versus adjusted gaps. Male minus female: raw 0.38, adjusted 0.02, 6 percent remains. 2001–10 minus 2016–20: raw 0.64, adjusted 0.36, 57 percent remains. Check-up minus problem/symptom: raw 0.92, adjusted 0.74, 80 percent remains. Inpatient minus emergency: raw 0.74, adjusted 0.34, 46 percent remains, with a wide interval crossing zero." style="width:1000px;height:420px"></div>
+</div>
+<aside>[Tianyu] So, remember the gender gap? Grey is raw, blue is adjusted. Men get 0.38 more requests per visit. After adjustment: (pause) 0.02. Basically gone. Partly because women have all the prenatal visits, which rarely include prescriptions. Visit type, age and era explain the rest. Time is different: the drop after 2010 shrinks by about half, but it's still there.</aside>
+</section>
+</div></div>
+<div class="note"><div class="who">6 · Tianyu</div><p>So, remember the gender gap? Grey is raw, blue is adjusted. Men get 0.38 more requests per visit. After adjustment: <em>(pause)</em> 0.02. Basically gone. Partly because women have all the prenatal visits, which rarely include prescriptions. Visit type, age and era explain the rest. Time is different: the drop after 2010 shrinks by about half, but it's still there.</p></div></div>
+<div class="page"><div class="slide"><div class="scale"><section id="category" class="alt">
+<p class="eyebrow">Finding 2</p>
+<h2>Visit-type differences are mostly real</h2>
+<div class="split">
+<div class="fig rise" style="flex:1"><img src="img/category_raw_vs_adjusted.png" alt="Dot plot of raw and adjusted mean requests per visit for 8 visit categories with 95% intervals. Check-up 1.43 raw, 1.29 adjusted; chronic follow-up 0.69 and 0.58; problem/symptom 0.51 and 0.55; inpatient 1.19 and 0.83 with a very wide interval; emergency 0.45 and 0.48; well child 0.44 and 0.53; pre/postnatal 0.10 and 0.13; procedure/vaccine 0.06 and 0.07." style="width:1000px;height:563px"></div>
+<div class="text" style="flex:0 0 560px">
+<div class="stat rise d1"><span class="num">80% left</span><span class="lbl">Check-up vs. problem/symptom: 0.92 → 0.74 (95% CI 0.49–0.97).</span></div>
+<p style="font-size:26px">Check-ups renew long-term medications, which patient mix does not explain.</p>
+<p style="font-size:26px">Inpatient (98 visits) is too uncertain to read.</p>
+</div>
+</div>
+<aside>[Tianyu] Visit types are different. Check-ups get far more requests than problem visits, and 80% of that gap survives adjustment. Inpatient is too small to read. So why do check-ups get so many?</aside>
+</section>
+</div></div>
+<div class="note"><div class="who">7 · Tianyu</div><p>Visit types are different. Check-ups get far more requests than problem visits, and 80% of that gap survives adjustment. Inpatient is too small to read. So why do check-ups get so many?</p></div></div>
+<div class="page"><div class="slide"><div class="scale"><section id="renewal">
+<p class="eyebrow">Finding 3 · Beyond the counts</p>
+<h2>Check-ups renew; problem visits start new drugs</h2>
+<div class="split">
+<div class="fig rise" style="flex:1"><img src="img/renewal_by_category.png" alt="Stacked bars of renewed and new medication requests per visit for 8 visit categories. Check-up 1.38 renewed and 0.05 new per visit (97% renewed); chronic follow-up 62% renewed; problem/symptom 0.20 renewed and 0.31 new (39% renewed); inpatient 91%; emergency 0.08 renewed and 0.37 new (18% renewed); well child 93%; pre/postnatal 100%." style="width:1000px;height:563px"></div>
+<div class="text" style="flex:0 0 560px">
+<div class="stat rise d1"><span class="num">97% vs. 39%</span><span class="lbl">Share of requests that renew a drug the patient already had: check-up vs. problem/symptom.</span></div>
+<div class="stat rise d2"><span class="num">0.46×</span><span class="lbl">Same patient, problem visit vs. check-up (95% CI 0.36–0.60). The gap is not about who the patient is.</span></div>
+<p class="small">Renewal: same drug requested at an earlier visit of the same patient. 0.46× from Poisson with a fixed effect per patient.</p>
+</div>
+</div>
+<aside>[Tianyu] We looked at what is prescribed. At check-ups, 97% of requests renew a drug the patient already had, like blood pressure pills. At problem and emergency visits, most drugs are new. And the strongest test: comparing visits of the same patient, a problem visit still gets less than half the requests of a check-up. So it's the visit, not the patient.</aside>
+</section>
+</div></div>
+<div class="note"><div class="who">8 · Tianyu</div><p>We looked at what is prescribed. At check-ups, 97% of requests renew a drug the patient already had, like blood pressure pills. At problem and emergency visits, most drugs are new. And the strongest test: comparing visits of the same patient, a problem visit still gets less than half the requests of a check-up. So it's the visit, not the patient.</p></div></div>
+<div class="page"><div class="slide"><div class="scale"><section id="checks" class="alt">
+<p class="eyebrow">Checks</p>
+<h2>The conclusions hold up</h2>
+<table>
+<tr><th>Check</th><th>What we did</th><th>Result</th></tr>
+<tr><td>Ambulatory only</td><td>Refit without emergency and inpatient visits</td><td>Same story: sex 0.80 vs. 0.81 adjusted; era gap 0.39</td></tr>
+<tr><td>Patient hold-out</td><td>Train on 88 patients, predict 21 unseen ones (800 visits)</td><td>Mean 0.68 vs. 0.62 predicted; zeros 68% vs. 63%</td></tr>
+<tr><td>Spark MLlib</td><td>Refit the model in Spark on 1× to 1000× copies (Poisson)</td><td>Same estimates to 10 decimals; 4.5M visits in 101 s</td></tr>
+<tr><td>Weak spot</td><td>Small categories with few held-out patients</td><td class="hl">Inpatient and follow-up predictions unreliable</td></tr>
+</table>
+<p class="small">Patients never appear in both training and test data. MLlib has no negative binomial; its adjusted means are within 0.03 of ours.</p>
+<aside>[Tianyu] Our checks hold up: dropping emergency visits changes nothing, the model predicts unseen patients well, and Spark MLlib gives the same answer on four and a half million visits.</aside>
+</section>
+</div></div>
+<div class="note"><div class="who">9 · Tianyu</div><p>Our checks hold up: dropping emergency visits changes nothing, the model predicts unseen patients well, and Spark MLlib gives the same answer on four and a half million visits.</p></div></div>
+<div class="page"><div class="slide"><div class="scale"><section id="takeaways" class="statement">
+<p class="eyebrow" style="color:#E4ECF6">Takeaways</p>
+<h2>Raw gaps mix up the visit and the patient. Adjust before you compare.</h2>
+<div style="display:flex;flex-direction:column;gap:16px">
+<p class="rise d1">Sex gap gone, era drop halved, visit-type gaps stay, even within a patient.</p>
+<p class="rise d2">Spark handles 1000× the data, and the model gives the same answer in MLlib.</p>
+</div>
+<p style="font-size:24px;color:#D7E3F1">Limits: synthetic Synthea data, 109 patients, no hospital comparison; a gap is not evidence of better or worse care.</p>
+<aside>[Tianyu] Our takeaway: before you compare averages, compare the same kind of patients. The gender gap disappeared, the time trend halved, and visit type really matters, even within the same person. This was synthetic data, so it tests the method, not real hospitals. The next step is to run the same pipeline on a real FHIR export, and finally compare hospitals. Thank you!</aside>
+</section>
+</div></div>
+<div class="note"><div class="who">10 · Tianyu</div><p>Our takeaway: before you compare averages, compare the same kind of patients. The gender gap disappeared, the time trend halved, and visit type really matters, even within the same person. This was synthetic data, so it tests the method, not real hospitals. The next step is to run the same pipeline on a real FHIR export, and finally compare hospitals. Thank you!</p></div></div>
+</body></html>
