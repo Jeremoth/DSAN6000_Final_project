@@ -176,9 +176,16 @@ div.csl-indent {
 
 <section id="introduction" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Introduction</h1>
-<p>[Describe the motivation: a healthcare organization needs comparable medication-request metrics as new FHIR records arrive. Explain why raw visit averages can be misleading.]</p>
-<p>[State the analytical research question and the engineering objective. Explain how a reusable batch OLTP-to-OLAP-style pipeline and dashboard answer the question.]</p>
-<p>[Explain the shift from provider comparisons to visit-category comparisons. Do not claim a live streaming system was deployed.]</p>
+<p>As healthcare becomes more data-driven, the medication researchers will play an important part in enabling the doctors and the healthcare systems to understand prescribing patterns, patient needs, and use of medications. With the growing availability of electronic healthcare records, researchers have more opportunities to investigate these patterns. However, processing large volumes of healthcare data and identifying meaningful differences remain challenging.</p>
+<p>The goal of this research project is to provide support to medication researchers in the form of an analytical system that is scalable and able to explore the reasons behind the differences in the numbers of medications requested per healthcare visit. Comparing simple averages can be very misleading.</p>
+<p>We initially considered comparing healthcare providers, but after doing an exploratory data analysis, we realized there wasn’t enough patient coverage for each provider. Hence, we decided to compare healthcare visits instead.</p>
+<p>To address this problem, we developed a distributed data processing pipeline using Apache Spark and Amazon Web Services (AWS). The pipeline transforms raw FHIR healthcare records into structured analytical tables to support statistical modeling and an interactive dashboard.</p>
+<p>Our project focuses on two primary research questions:</p>
+<ol type="1">
+<li>How do medication-request patterns differ across healthcare visits after accounting for patient and encounter characteristics?</li>
+<li>How can a distributed data processing pipeline efficiently support this analysis as healthcare data volumes increase?</li>
+</ol>
+<p>By combining statistical analysis and distributed computing, this project seeks to develop a framework for the study of medicines that could be used in future health care research and decision-making.</p>
 </section>
 <section id="data-and-methods" class="level1" data-number="2">
 <h1 data-number="2"><span class="header-section-number">2</span> Data and Methods</h1>
