@@ -1,0 +1,9 @@
+/* Minimal local styling for the manuscript starter. */
+#quarto-document-content {
+  line-height: 1.6;
+}
+
+#quarto-document-content img {
+  max-width: 100%;
+  height: auto;
+}

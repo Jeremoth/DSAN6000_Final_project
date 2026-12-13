@@ -1,0 +1,114 @@
+---
+title: "Making Sense of Differences in Medication Requests"
+subtitle: "DSAN 6000 Final Project"
+author:
+  - name: Jeremy Han
+    affiliations:
+      - name: Georgetown University
+  - name: Tianyu Zhao
+    affiliations:
+      - name: Georgetown University
+date: 2026-12-13
+abstract: |
+  [DRAFT: Write the abstract last. Briefly explain the analytical problem, the FHIR-to-Parquet Spark pipeline, the scaling experiments, the adjusted statistical findings, and the synthetic-data limitation.]
+bibliography: references.bib
+---
+
+# Introduction
+
+[Describe the motivation: a healthcare organization needs comparable medication-request metrics as new FHIR records arrive. Explain why raw visit averages can be misleading.]
+
+[State the analytical research question and the engineering objective. Explain how a reusable batch OLTP-to-OLAP-style pipeline and dashboard answer the question.]
+
+[Explain the shift from provider comparisons to visit-category comparisons. Do not claim a live streaming system was deployed.]
+
+# Data and Methods
+
+## Data Source and Exploratory Analysis
+
+We use the course's synthetic FHIR healthcare extract [@dsan6000-fhir].
+
+[Identify the public S3 source, 22 NDJSON files (~27.5 MB), the three resources (~11 MB), patient/encounter/request counts, coverage, quality checks, zero counts, overdispersion, and provider sample-size problem.]
+
+<!-- Evidence: eda/EDA_notes.md, eda/build_tables.py, eda/figures/eda_overview.png, deliverables/DSAN6000_EDA_Progress_Report.pdf. -->
+
+## Data Pipeline and System Architecture
+
+[Explain extraction of nested JSON fields and IDs, UTC timestamp handling, integrity checks, distinct request counts, left joins preserving zero-request visits, demographic enrichment, and three Parquet outputs. Discuss the pandas reference pipeline and verification.]
+
+[Insert architecture diagram: S3 FHIR NDJSON -> PySpark ETL -> visits / med_requests / by_type Parquet -> Statsmodels, Spark MLlib, and Streamlit. Dashboard also reads model result CSVs.]
+
+<!-- Evidence: spark/pipeline.py, eda/build_tables.py, analysis/prep.py. -->
+
+## Distributed Computing and Experimental Design
+
+[Describe the AWS standalone cluster, worker and executor configuration, S3A connector, UUID-prefix replication, x1/x10/x100/x1000 experiments, and fixed-data core scaling. Replication is for benchmarking only.]
+
+[Describe timing, throughput, stage input bytes and shuffle measurements. Distinguish the November baseline and December UTC/request-output pipeline.]
+
+<!-- Evidence: spark/CLUSTER_SETUP.md, spark/replicate.py, spark/run_benchmarks.sh, spark/run_optimized.sh, spark/results/benchmarks.csv, spark/results/pipeline_utc.csv. -->
+
+## Pipeline Optimization
+
+[Explain explicit schema, MEMORY_AND_DISK persistence and materialization, cheaper counts, and why they reduce repeated reads. Describe output equivalence checks. Do not claim repartitioning or explicit broadcast hints were implemented.]
+
+<!-- Evidence: spark/pipeline.py, spark/OPTIMIZATION.md, spark/results/optimized.csv. -->
+
+## Statistical Modeling and Validation
+
+[Define outcome n_medreq, modeling sample, eight categories, age bands, sex and eras. Explain model choice, NB2 log-link, clustered SEs, adjusted means via g-computation, 500-patient-bootstrap replicates, ambulatory sensitivity analysis and patient holdout.]
+
+[Describe the operational renewal definition, within-patient fixed-effects Poisson regression, two-part descriptive comparison, and pseudo-R-squared comparison.]
+
+<!-- Evidence: analysis/prep.py, analysis/model.py, analysis/beyond.py, analysis/RESULTS.md. -->
+
+## Distributed Statistical Modeling
+
+[Describe MLlib Poisson GLM, log link, dummy variables and reference levels, g-computation and cross-implementation comparison. The main NB2 inference remains in Statsmodels; MLlib does not fit it.]
+
+<!-- Evidence: spark/mllib_model.py, spark/compare_mllib.py, spark/MLLIB_RESULTS.md. -->
+
+# Results
+
+## Pipeline Scaling and Optimization Results
+
+[Insert data-scale and core-scaling comparison. Show the December six-core x1000 before/after run, input-byte reduction, shuffle volume, throughput, correctness and limitations of single benchmark runs. Include cost estimate as an estimate, not a confirmed bill.]
+
+<!-- Figures: spark/figures/scaling.png; spark/figures/optimized.png. Tables: spark/results/benchmarks.csv; spark/results/optimized.csv; spark/results/pipeline_utc.csv. -->
+
+## Medication-Request Differences
+
+[Report AIC/BIC and dispersion; compare raw and adjusted means and gap confidence intervals for sex, era and visit category. Explain that attenuation is evidence of composition effects, not proof of causal mechanisms.]
+
+<!-- Figures: analysis/figures/sex_era_raw_vs_adjusted.png; category_raw_vs_adjusted.png; gap_shrinkage.png. Results: analysis/results/model_fit.csv; raw_vs_adjusted.csv; gaps.csv; nb_irr.csv. -->
+
+## Renewal and Within-Patient Findings
+
+[Show renewed versus newly observed medication requests by visit category; explain the check-up finding, fixed-effects comparison, two-part breakdown, and descriptive pseudo-R-squared results. Distinguish observed medication history from confirmed refill status.]
+
+<!-- Figure: analysis/figures/renewal_by_category.png. Tables: analysis/results/renewal_by_category.csv; within_patient.csv; two_part.csv; variance_explained.csv. -->
+
+## Model Validation and Distributed MLlib Results
+
+[Compare original-data holdout observed and predicted means, zero shares, and ambulatory sensitivity results. Note small-category uncertainty. Report MLlib agreement with Statsmodels Poisson and the x1–x1000 timing comparison.]
+
+<!-- Evidence: analysis/results/holdout_calibration.csv; robustness_ambulatory.csv; spark/results/mllib_runs.csv; mllib_vs_statsmodels.csv; spark/MLLIB_RESULTS.md. -->
+
+## Dashboard and Practical Application
+
+[Describe the five tabs, filters, data sources and how the dashboard could help users compare visit groups. Explain that it is a local Streamlit application using precomputed outputs, not a publicly deployed live healthcare dashboard.]
+
+<!-- Evidence: app/dashboard.py. Add an aggregate screenshot only if approved for publication. -->
+
+# Future Work / Next Steps
+
+[Discuss Synthea simulation, 109 unique patients, limited provider coverage, unmeasured confounders, observational noncausal interpretation, benchmark replication limits and the lack of automated orchestration. Propose real FHIR validation, larger diverse patient samples, incremental processing, scheduled updates, and monitoring. Finish with a concise takeaway.]
+
+# Data and Code Availability
+
+[Provide the public dataset location and approved repository links. Explain that the original project repository is private unless access is granted; never claim it is public. Include reproducibility commands or instructions and cite the committed aggregate outputs. Confirm what may be publicly shared before publishing.]
+
+# References {.unnumbered}
+
+::: {#refs}
+:::

@@ -1,0 +1,22 @@
+project:
+  type: manuscript
+  output-dir: docs
+  render:
+    - index.qmd
+
+manuscript:
+  article: index.qmd
+  code-links: repo
+
+format:
+  html:
+    toc: true
+    number-sections: true
+    css: style.css
+  pdf:
+    number-sections: true
+    toc: true
+    geometry: margin=1in
+
+execute:
+  enabled: false
