@@ -2,15 +2,17 @@
 title: "Making Sense of Differences in Medication Requests"
 subtitle: "DSAN 6000 Final Project"
 author:
-  - name: Jeremy Han
+  - name: Juncheng (Jeremy) Han
+    email: jh2732@georgetown.edu
     affiliations:
       - name: Georgetown University
   - name: Tianyu Zhao
+    email: tz297@georgetown.edu
     affiliations:
       - name: Georgetown University
 date: 2026-12-13
 abstract: |
-  [DRAFT: Write the abstract last. Briefly explain the analytical problem, the FHIR-to-Parquet Spark pipeline, the scaling experiments, the adjusted statistical findings, and the synthetic-data limitation.]
+  This project aims to help medication researchers and others studying medications gain insight into the reasons for differences in medication request patterns across healthcare visits. By creating a synthetic dataset of FHIR-based healthcare records, we built a scalable data-processing pipeline on Apache Spark and AWS. Our pipeline processed up to 4.5 million replicated visits, with optimizations cutting runtime by 39.8%. Negative binomial regression helped us conclude that the difference between male and female patients decreased by 94% after adjustment, whereas 80% of the difference between check-ups and problem-related visits remained the same. One possible reason was medication renewals. We also created an interactive dashboard to visualize our results.
 bibliography: references.bib
 ---
 
@@ -35,7 +37,7 @@ By combining statistical analysis and distributed computing, this project seeks 
 
 ## Data Source and Exploratory Analysis
 
-We used the Synthetic FHIR Healthcare Records dataset provided in the DSAN 6000 course [@dsan6000-fhir] [@walonoski2018]. The dataset consists of 22 newline-delimited JSON (NDJSON) files and occupies roughly 27.5 MB, while located in the publicly-accessible S3 bucket from Amazon at `s3://dsan6000-final/healthcare/FHIR/`.
+We used the Synthetic FHIR Healthcare Records dataset provided in the DSAN 6000 course [@dsan6000-fhir; @walonoski2018]. The dataset consists of 22 newline-delimited JSON (NDJSON) files and occupies roughly 27.5 MB, while located in the publicly-accessible S3 bucket from Amazon at `s3://dsan6000-final/healthcare/FHIR/`.
 
 Our dataset consists of three FHIR resources: Patient, Encounter, and Medication Request [@hl7-fhir]. Combined, these three resources have roughly 11 MB in size and include healthcare records for years between 1950 and 2022.
 
@@ -183,7 +185,7 @@ As demonstrated in the table above, the optimization had little effect on smalle
 
 ![Spark pipeline performance before and after optimization.](figures/optimized.png){#fig-optimization width=90%}
 
-As shown from the figures above, we see that the total size of input data that was read through Spark stages decreased from approximately 50.7 GB to 13.3 GB, whereas the shuffle volume remained approximately 1.4 GB. This implies that the optimization helped in improving performance mainly by avoiding repeated reads and JSON parsing of the data.
+Based on our recorded Spark performance metrics, we see that the total size of input data that was read through Spark stages decreased from approximately 50.7 GB to 13.3 GB, whereas the shuffle volume remained approximately 1.4 GB. This implies that the optimization helped in improving performance mainly by avoiding repeated reads and JSON parsing of the data.
 
 To analyze the performance of the optimized code, we varied the number of executor cores available while keeping the largest dataset.
 

@@ -7,3 +7,19 @@
   max-width: 100%;
   height: auto;
 }
+
+/* Georgetown blue header theme (HTML only). */
+#title-block-header,
+#title-block-header .quarto-title-banner {
+  background-color: #0E3368;
+}
+
+#title-block-header,
+#title-block-header * {
+  color: #ffffff;
+}
+
+#title-block-header a:hover,
+#title-block-header a:hover * {
+  color: #d3d3d3;
+}

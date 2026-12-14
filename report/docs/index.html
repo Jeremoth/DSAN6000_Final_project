@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Jeremy Han">
+<meta name="author" content="Juncheng (Jeremy) Han">
 <meta name="author" content="Tianyu Zhao">
 <meta name="dcterms.date" content="2026-12-13">
 
@@ -65,9 +65,9 @@ div.csl-indent {
 
 <link rel="stylesheet" href="style.css">
 <meta name="citation_title" content="Making Sense of Differences in Medication Requests">
-<meta name="citation_abstract" content="[DRAFT: Write the abstract last. Briefly explain the analytical problem, the FHIR-to-Parquet Spark pipeline, the scaling experiments, the adjusted statistical findings, and the synthetic-data limitation.]
+<meta name="citation_abstract" content="This project aims to help medication researchers and others studying medications gain insight into the reasons for differences in medication request patterns across healthcare visits. By creating a synthetic dataset of FHIR-based healthcare records, we built a scalable data-processing pipeline on Apache Spark and AWS. Our pipeline processed up to 4.5 million replicated visits, with optimizations cutting runtime by 39.8%. Negative binomial regression helped us conclude that the difference between male and female patients decreased by 94% after adjustment, whereas 80% of the difference between check-ups and problem-related visits remained the same. One possible reason was medication renewals. We also created an interactive dashboard to visualize our results.
 ">
-<meta name="citation_author" content="Jeremy Han">
+<meta name="citation_author" content="Juncheng (Jeremy) Han">
 <meta name="citation_author" content="Tianyu Zhao">
 <meta name="citation_publication_date" content="2026-12-13">
 <meta name="citation_cover_date" content="2026-12-13">
@@ -75,6 +75,15 @@ div.csl-indent {
 <meta name="citation_online_date" content="2026-12-13">
 <meta name="citation_language" content="en">
 <meta name="citation_reference" content="citation_title=Synthetic FHIR healthcare records;,citation_author=Georgetown University DSAN 6000;,citation_publication_date=2026;,citation_cover_date=2026;,citation_year=2026;,citation_fulltext_html_url=https://jjacobs.me/dsan6000/final-project/healthcare/index.html;">
+<meta name="citation_reference" content="citation_title=Synthea: An approach, method, and software mechanism for generating synthetic patients and the synthetic electronic health care record;,citation_author=Jason Walonoski;,citation_author=Mark Kramer;,citation_author=Joseph Nichols;,citation_author=Andre Quina;,citation_author=Chris Moesel;,citation_author=Dylan Hall;,citation_author=Carlton Duffett;,citation_author=Kudakwashe Dube;,citation_author=Thomas Gallagher;,citation_author=Scott McLachlan;,citation_publication_date=2018;,citation_cover_date=2018;,citation_year=2018;,citation_issue=3;,citation_doi=10.1093/jamia/ocx079;,citation_volume=25;,citation_journal_title=Journal of the American Medical Informatics Association;">
+<meta name="citation_reference" content="citation_title=FHIR overview, release 4;,citation_author=Health Level Seven International;,citation_publication_date=2019;,citation_cover_date=2019;,citation_year=2019;,citation_fulltext_html_url=https://hl7.org/fhir/R4/overview.html;">
+<meta name="citation_reference" content="citation_title=Apache spark: A unified engine for big data processing;,citation_author=Matei Zaharia;,citation_author=Reynold S. Xin;,citation_author=Patrick Wendell;,citation_author=Tathagata Das;,citation_author=Michael Armbrust;,citation_author=Ankur Dave;,citation_author=Xiangrui Meng;,citation_author=Josh Rosen;,citation_author=Shivaram Venkataraman;,citation_author=Michael J. Franklin;,citation_author=Ali Ghodsi;,citation_author=Joseph Gonzalez;,citation_author=Scott Shenker;,citation_author=Ion Stoica;,citation_publication_date=2016;,citation_cover_date=2016;,citation_year=2016;,citation_issue=11;,citation_doi=10.1145/2934664;,citation_volume=59;,citation_journal_title=Communications of the ACM;">
+<meta name="citation_reference" content="citation_title=Apache parquet overview;,citation_author=Apache Software Foundation;,citation_fulltext_html_url=https://parquet.apache.org/docs/overview/;">
+<meta name="citation_reference" content="citation_title=Negative binomial regression;,citation_author=Statsmodels Developers;,citation_fulltext_html_url=https://www.statsmodels.org/stable/generated/statsmodels.discrete.discrete_model.NegativeBinomial.html;">
+<meta name="citation_reference" content="citation_title=A practitioner’s guide to cluster-robust inference;,citation_author=A. Colin Cameron;,citation_author=Douglas L. Miller;,citation_publication_date=2015;,citation_cover_date=2015;,citation_year=2015;,citation_fulltext_html_url=https://escholarship.org/uc/item/1jq5d0pq;,citation_issue=2;,citation_volume=50;,citation_journal_title=Journal of Human Resources;">
+<meta name="citation_reference" content="citation_title=PySpark generalized linear regression;,citation_author=Apache Software Foundation;,citation_fulltext_html_url=https://spark.apache.org/docs/latest/api/python/reference/api/pyspark.ml.regression.GeneralizedLinearRegression.html;">
+<meta name="citation_reference" content="citation_title=ChatGPT;,citation_author=OpenAI;,citation_fulltext_html_url=https://chatgpt.com/;">
+<meta name="citation_reference" content="citation_title=Codex;,citation_author=OpenAI;,citation_fulltext_html_url=https://openai.com/index/introducing-codex/;">
 </head>
 
 <body class="quarto-light">
@@ -94,7 +103,7 @@ div.csl-indent {
           <div class="quarto-title-meta-heading">Affiliation</div>
           
                 <div class="quarto-title-meta-contents">
-            <p class="author">Jeremy Han </p>
+            <p class="author">Juncheng (Jeremy) Han <a href="mailto:jh2732@georgetown.edu" class="quarto-title-author-email"><i class="bi bi-envelope"></i></a> </p>
           </div>
                 <div class="quarto-title-meta-contents">
                     <p class="affiliation">
@@ -102,7 +111,7 @@ div.csl-indent {
                       </p>
                   </div>
                       <div class="quarto-title-meta-contents">
-            <p class="author">Tianyu Zhao </p>
+            <p class="author">Tianyu Zhao <a href="mailto:tz297@georgetown.edu" class="quarto-title-author-email"><i class="bi bi-envelope"></i></a> </p>
           </div>
                 <div class="quarto-title-meta-contents">
                     <p class="affiliation">
@@ -131,7 +140,7 @@ div.csl-indent {
     <div>
       <div class="abstract">
         <div class="block-title">Abstract</div>
-        <p>[DRAFT: Write the abstract last. Briefly explain the analytical problem, the FHIR-to-Parquet Spark pipeline, the scaling experiments, the adjusted statistical findings, and the synthetic-data limitation.]</p>
+        <p>This project aims to help medication researchers and others studying medications gain insight into the reasons for differences in medication request patterns across healthcare visits. By creating a synthetic dataset of FHIR-based healthcare records, we built a scalable data-processing pipeline on Apache Spark and AWS. Our pipeline processed up to 4.5 million replicated visits, with optimizations cutting runtime by 39.8%. Negative binomial regression helped us conclude that the difference between male and female patients decreased by 94% after adjustment, whereas 80% of the difference between check-ups and problem-related visits remained the same. One possible reason was medication renewals. We also created an interactive dashboard to visualize our results.</p>
       </div>
     </div>
 
@@ -192,8 +201,8 @@ div.csl-indent {
 <h1 data-number="2"><span class="header-section-number">2</span> Data and Methods</h1>
 <section id="data-source-and-exploratory-analysis" class="level2" data-number="2.1">
 <h2 data-number="2.1" class="anchored" data-anchor-id="data-source-and-exploratory-analysis"><span class="header-section-number">2.1</span> Data Source and Exploratory Analysis</h2>
-<p>We used the Synthetic FHIR Healthcare Records dataset provided in the DSAN 6000 course <span class="citation" data-cites="dsan6000-fhir">(<a href="#ref-dsan6000-fhir" role="doc-biblioref">Georgetown University DSAN 6000 2026</a>)</span>. The dataset consists of 22 newline-delimited JSON (NDJSON) files and occupies roughly 27.5 MB, while located in the publicly-accessible S3 bucket from Amazon at <code>s3://dsan6000-final/healthcare/FHIR/</code>.</p>
-<p>Our dataset consists of three FHIR resources: Patient, Encounter, and Medication Request. Combined, these three resources have roughly 11 MB in size and include healthcare records for years between 1950 and 2022.</p>
+<p>We used the Synthetic FHIR Healthcare Records dataset provided in the DSAN 6000 course <span class="citation" data-cites="dsan6000-fhir walonoski2018">(<a href="#ref-dsan6000-fhir" role="doc-biblioref">Georgetown University DSAN 6000 2026</a>; <a href="#ref-walonoski2018" role="doc-biblioref">Walonoski et al. 2018</a>)</span>. The dataset consists of 22 newline-delimited JSON (NDJSON) files and occupies roughly 27.5 MB, while located in the publicly-accessible S3 bucket from Amazon at <code>s3://dsan6000-final/healthcare/FHIR/</code>.</p>
+<p>Our dataset consists of three FHIR resources: Patient, Encounter, and Medication Request <span class="citation" data-cites="hl7-fhir">(<a href="#ref-hl7-fhir" role="doc-biblioref">Health Level Seven International 2019</a>)</span>. Combined, these three resources have roughly 11 MB in size and include healthcare records for years between 1950 and 2022.</p>
 <div id="tbl-dataset" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dataset-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -241,7 +250,7 @@ Table&nbsp;1: Summary of the original healthcare dataset.
 </section>
 <section id="data-processing-pipeline" class="level2" data-number="2.2">
 <h2 data-number="2.2" class="anchored" data-anchor-id="data-processing-pipeline"><span class="header-section-number">2.2</span> Data Processing Pipeline</h2>
-<p>We developed an ETL pipeline in PySpark to transform the nested FHIR records to structured analytical tables.</p>
+<p>We developed an ETL pipeline in PySpark to transform the nested FHIR records to structured analytical tables <span class="citation" data-cites="zaharia2016">(<a href="#ref-zaharia2016" role="doc-biblioref">Zaharia et al. 2016</a>)</span>.</p>
 <p>In the extraction step, the pipeline loads Patient, Encounter, and MedicationRequest records from Amazon S3. In the transformation step, it extracts the needed fields from nested JSON structures and normalizes the patient and encounter IDs.</p>
 <p>Additionally, the medication requests are grouped by encounter ID, at the same time, we calculated the number of distinct request IDs. Then, to keep encounters without medication requests, we performed a left join between the encounter table and the medication-request counts. Null values in the request counts are filled with zero.</p>
 <p>Also, the resulting encounter table is joined with patient demographics to get the sex and age at the time of visit. Timestamps are handled in Coordinated Universal Time (UTC) to ensure consistency across computing environments.</p>
@@ -251,7 +260,7 @@ Table&nbsp;1: Summary of the original healthcare dataset.
 <li><code>med_requests</code>: Individual medication-request records.</li>
 <li><code>by_type</code>: Aggregated statistics of medication requests by encounter class and type.</li>
 </ul>
-<p>Furthermore, we have used Parquet format due to its column-oriented storage system, which allows fast access to chosen columns. The tables are used as a starting point for our models and Streamlit application.</p>
+<p>Furthermore, we have used Parquet format due to its column-oriented storage system, which allows fast access to chosen columns <span class="citation" data-cites="apache-parquet">(<a href="#ref-apache-parquet" role="doc-biblioref">Apache Software Foundation n.d.a</a>)</span>. The tables are used as a starting point for our models and Streamlit application.</p>
 <p>Last, we compared the Spark-generated encounter table with the initial pandas table used in the exploratory analysis</p>
 </section>
 <section id="distributed-computing-and-experimental-design" class="level2" data-number="2.3">
@@ -381,13 +390,13 @@ Table&nbsp;3: Dataset sizes used for scalability experiments.
 <section id="statistical-modeling-and-validation" class="level2" data-number="2.5">
 <h2 data-number="2.5" class="anchored" data-anchor-id="statistical-modeling-and-validation"><span class="header-section-number">2.5</span> Statistical Modeling and Validation</h2>
 <p>For statistical modeling and validation, we categorized each visit into eight main visit types after data processing, including check-up, chronic follow-up, problem or symptom, inpatient, emergency, well child, pre- or postnatal, and procedure or vaccination. We also excluded 19 visits coded as others, leaving 4494 visits from 109 patients in the modeling dataset.</p>
-<p>The explanatory variables included visit category, patient sex, age group, and visit era. So due to over-dispersion, Poisson regression was compared to negative binomial regression. The following models were specified:</p>
+<p>The explanatory variables included visit category, patient sex, age group, and visit era. So due to over-dispersion, Poisson regression was compared to negative binomial regression <span class="citation" data-cites="statsmodels-nb">(<a href="#ref-statsmodels-nb" role="doc-biblioref">Statsmodels Developers n.d.</a>)</span>. The following models were specified:</p>
 <ol type="1">
 <li>Full Poisson regression.</li>
 <li>Negative binomial regression using visit category only.</li>
 <li>Full negative binomial regression incorporating visit category, age group, sex, and visit era.</li>
 </ol>
-<p>Based on the Akaike Information Criterion (AIC), Bayesian Information Criterion (BIC), and dispersion diagnostics. we selected the most appropriate regression model. Because there were multiple encounters per patient, we used patient-clustered standard errors to account for dependence within the same patient.</p>
+<p>Based on the Akaike Information Criterion (AIC), Bayesian Information Criterion (BIC), and dispersion diagnostics. we selected the most appropriate regression model. Because there were multiple encounters per patient, we used patient-clustered standard errors to account for dependence within the same patient <span class="citation" data-cites="cameron2015">(<a href="#ref-cameron2015" role="doc-biblioref">Cameron and Miller 2015</a>)</span>.</p>
 <p>In order to compare mean medication-request levels for each group, we computed both unadjusted and adjusted means. First, we obtained adjusted means using the method of g-computation, where the comparison group remains the same across all observations but accounts for the observed covariates. Also, the predictions obtained are then averaged over the data set.</p>
 <p>Moreover, we constructed 95% confidence intervals using 500 patient-level bootstrap replicates, in order to maintain the clustering effect within each sample. Additionally, we analyzed medication renewals. A medication request was classified as a renewal if the same medication had been requested for the patient in an earlier encounter. A patient fixed-effects Poisson model was used to investigate visit-category contrasts for individual patients.</p>
 <p>Finally, model validation was carried out by analyzing only ambulatory visits and using a patient-level holdout experiment. About 80% of the patients were chosen for model training, while 20% for the testing purposes.</p>
@@ -396,7 +405,7 @@ Table&nbsp;3: Dataset sizes used for scalability experiments.
 <h2 data-number="2.6" class="anchored" data-anchor-id="distributed-statistical-modeling"><span class="header-section-number">2.6</span> Distributed Statistical Modeling</h2>
 <p>To assess whether the same statistical analysis can be done on large datasets, we built a distributed Poisson generalized linear model using Spark MLlib.</p>
 <p>The distributed model is using the same dependent and independent variables as in the case of the Statsmodels Poisson regression. We also assessed both datasets, and we compared the estimated rate ratios and adjusted mean values to Statsmodels.</p>
-<p>Because Spark MLlib does not include a negative binomial regression family, the negative binomial model, patient cluster inference, and bootstrap confidence intervals had to be created separately in Statsmodels.</p>
+<p>Because Spark MLlib does not include a negative binomial regression family <span class="citation" data-cites="spark-mllib">(<a href="#ref-spark-mllib" role="doc-biblioref">Apache Software Foundation n.d.b</a>)</span>, the negative binomial model, patient cluster inference, and bootstrap confidence intervals had to be created separately in Statsmodels.</p>
 </section>
 </section>
 <section id="results" class="level1" data-number="3">
@@ -507,7 +516,7 @@ Figure&nbsp;2: Spark pipeline performance before and after optimization.
 </figcaption>
 </figure>
 </div>
-<p>As shown from the figures above, we see that the total size of input data that was read through Spark stages decreased from approximately 50.7 GB to 13.3 GB, whereas the shuffle volume remained approximately 1.4 GB. This implies that the optimization helped in improving performance mainly by avoiding repeated reads and JSON parsing of the data.</p>
+<p>Based on our recorded Spark performance metrics, we see that the total size of input data that was read through Spark stages decreased from approximately 50.7 GB to 13.3 GB, whereas the shuffle volume remained approximately 1.4 GB. This implies that the optimization helped in improving performance mainly by avoiding repeated reads and JSON parsing of the data.</p>
 <p>To analyze the performance of the optimized code, we varied the number of executor cores available while keeping the largest dataset.</p>
 <div id="tbl-strong-scaling" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -790,12 +799,40 @@ Figure&nbsp;5: Comparison of renewed and newly observed medication requests acro
 <li><code>report/</code>: Final Quarto manuscript.</li>
 </ul>
 <p>Instructions for reproducing the analysis and running the pipeline are provided in the repository’s README file. The repository is currently private, and access is available to authorized collaborators.</p>
+<p>ChatGPT and Codex were used throughout the project to assist with code debugging, technical troubleshooting, report organization, wording refinement, and formatting <span class="citation" data-cites="openai-chatgpt openai-codex">(<a href="#ref-openai-chatgpt" role="doc-biblioref">OpenAI n.d.a</a>, <a href="#ref-openai-codex" role="doc-biblioref">n.d.b</a>)</span>. The authors take responsibility for the final implementation, analysis, and interpretation of the results.</p>
 </section>
 <section id="references" class="level1 unnumbered">
 <h1 class="unnumbered">References</h1>
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-apache-parquet" class="csl-entry" role="listitem">
+Apache Software Foundation. n.d.a. <span>“Apache Parquet Overview.”</span> Accessed December 13, 2026. <a href="https://parquet.apache.org/docs/overview/">https://parquet.apache.org/docs/overview/</a>.
+</div>
+<div id="ref-spark-mllib" class="csl-entry" role="listitem">
+———. n.d.b. <span>“PySpark Generalized Linear Regression.”</span> Accessed December 13, 2026. <a href="https://spark.apache.org/docs/latest/api/python/reference/api/pyspark.ml.regression.GeneralizedLinearRegression.html">https://spark.apache.org/docs/latest/api/python/reference/api/pyspark.ml.regression.GeneralizedLinearRegression.html</a>.
+</div>
+<div id="ref-cameron2015" class="csl-entry" role="listitem">
+Cameron, A. Colin, and Douglas L. Miller. 2015. <span>“A Practitioner’s Guide to Cluster-Robust Inference.”</span> <em>Journal of Human Resources</em> 50 (2): 317–72. <a href="https://escholarship.org/uc/item/1jq5d0pq">https://escholarship.org/uc/item/1jq5d0pq</a>.
+</div>
 <div id="ref-dsan6000-fhir" class="csl-entry" role="listitem">
 Georgetown University DSAN 6000. 2026. <span>“Synthetic FHIR Healthcare Records.”</span> 2026. <a href="https://jjacobs.me/dsan6000/final-project/healthcare/index.html">https://jjacobs.me/dsan6000/final-project/healthcare/index.html</a>.
+</div>
+<div id="ref-hl7-fhir" class="csl-entry" role="listitem">
+Health Level Seven International. 2019. <span>“<span>FHIR</span> Overview, Release 4.”</span> 2019. <a href="https://hl7.org/fhir/R4/overview.html">https://hl7.org/fhir/R4/overview.html</a>.
+</div>
+<div id="ref-openai-chatgpt" class="csl-entry" role="listitem">
+OpenAI. n.d.a. <span>“ChatGPT.”</span> Accessed December 13, 2026. <a href="https://chatgpt.com/">https://chatgpt.com/</a>.
+</div>
+<div id="ref-openai-codex" class="csl-entry" role="listitem">
+———. n.d.b. <span>“Codex.”</span> Accessed December 13, 2026. <a href="https://openai.com/index/introducing-codex/">https://openai.com/index/introducing-codex/</a>.
+</div>
+<div id="ref-statsmodels-nb" class="csl-entry" role="listitem">
+Statsmodels Developers. n.d. <span>“Negative Binomial Regression.”</span> Accessed December 13, 2026. <a href="https://www.statsmodels.org/stable/generated/statsmodels.discrete.discrete_model.NegativeBinomial.html">https://www.statsmodels.org/stable/generated/statsmodels.discrete.discrete_model.NegativeBinomial.html</a>.
+</div>
+<div id="ref-walonoski2018" class="csl-entry" role="listitem">
+Walonoski, Jason, Mark Kramer, Joseph Nichols, Andre Quina, Chris Moesel, Dylan Hall, Carlton Duffett, Kudakwashe Dube, Thomas Gallagher, and Scott McLachlan. 2018. <span>“Synthea: An Approach, Method, and Software Mechanism for Generating Synthetic Patients and the Synthetic Electronic Health Care Record.”</span> <em>Journal of the American Medical Informatics Association</em> 25 (3): 230–38. <a href="https://doi.org/10.1093/jamia/ocx079">https://doi.org/10.1093/jamia/ocx079</a>.
+</div>
+<div id="ref-zaharia2016" class="csl-entry" role="listitem">
+Zaharia, Matei, Reynold S. Xin, Patrick Wendell, Tathagata Das, Michael Armbrust, Ankur Dave, Xiangrui Meng, et al. 2016. <span>“Apache Spark: A Unified Engine for Big Data Processing.”</span> <em>Communications of the ACM</em> 59 (11): 56–65. <a href="https://doi.org/10.1145/2934664">https://doi.org/10.1145/2934664</a>.
 </div>
 </div>
 </section>
