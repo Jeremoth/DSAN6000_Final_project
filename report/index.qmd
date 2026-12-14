@@ -12,7 +12,7 @@ author:
       - name: Georgetown University
 date: 2026-12-13
 abstract: |
-  This project aims to help medication researchers and others studying medications gain insight into the reasons for differences in medication request patterns across healthcare visits. By creating a synthetic dataset of FHIR-based healthcare records, we built a scalable data-processing pipeline on Apache Spark and AWS. Our pipeline processed up to 4.5 million replicated visits, with optimizations cutting runtime by 39.8%. Negative binomial regression helped us conclude that the difference between male and female patients decreased by 94% after adjustment, whereas 80% of the difference between check-ups and problem-related visits remained the same. One possible reason was medication renewals. We also created an interactive dashboard to visualize our results.
+  This project aims to help medication researchers and others studying medications gain insight into the reasons for differences in medication request patterns across healthcare visits. Using a synthetic dataset of FHIR-based healthcare records, we built a scalable data-processing pipeline on Apache Spark and AWS. Our pipeline processed up to 4.5 million replicated visits, with optimizations cutting runtime by 39.8%. Negative binomial regression helped us conclude that the difference between male and female patients decreased by 94% after adjustment, whereas 80% of the difference between check-ups and problem-related visits remained the same. One possible reason was medication renewals. We also created an interactive dashboard to visualize our results.
 bibliography: references.bib
 ---
 

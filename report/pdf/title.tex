@@ -1,0 +1,27 @@
+$if(title)$
+\title{$title$$if(thanks)$\thanks{$thanks$}$endif$}
+$endif$
+$if(subtitle)$
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{%
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{$subtitle$}
+$endif$
+$-- Read names, affiliations, and emails from Quarto's normalized YAML authors.
+\author{%
+$for(by-author)$
+$it.name.literal$%
+$for(it.affiliations)$
+\\ {\normalsize $it.name$}%
+$endfor$
+$if(it.email)$
+\\ {\normalsize \href{mailto:$it.email$}{\nolinkurl{$it.email$}}}%
+$endif$
+$sep$
+\and
+$endfor$
+}
+\date{$date$}

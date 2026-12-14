@@ -14,9 +14,20 @@ format:
     number-sections: true
     css: style.css
   pdf:
+    # Explicitly retain Quarto's standard PDF typography with a title partial.
+    documentclass: scrartcl
+    classoption:
+      - DIV=11
+      - numbers=noendperiod
+    papersize: letter
+    fontsize: 11pt
     number-sections: true
     toc: true
     geometry: margin=1in
+    # Keep figures in sequence so they cannot displace longtable page breaks.
+    fig-pos: H
+    template-partials:
+      - pdf/title.tex
 
 execute:
   enabled: false
