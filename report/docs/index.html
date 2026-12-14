@@ -58,6 +58,9 @@ div.csl-indent {
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-4d7f0bce1131f3e5f9547cd857cfbfc8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="style.css">
@@ -153,11 +156,9 @@ div.csl-indent {
   </ul></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results"><span class="header-section-number">3</span> Results</a>
   <ul class="collapse">
-  <li><a href="#pipeline-scaling-and-optimization-results" id="toc-pipeline-scaling-and-optimization-results" class="nav-link" data-scroll-target="#pipeline-scaling-and-optimization-results"><span class="header-section-number">3.1</span> Pipeline Scaling and Optimization Results</a></li>
-  <li><a href="#medication-request-differences" id="toc-medication-request-differences" class="nav-link" data-scroll-target="#medication-request-differences"><span class="header-section-number">3.2</span> Medication-Request Differences</a></li>
-  <li><a href="#renewal-and-within-patient-findings" id="toc-renewal-and-within-patient-findings" class="nav-link" data-scroll-target="#renewal-and-within-patient-findings"><span class="header-section-number">3.3</span> Renewal and Within-Patient Findings</a></li>
-  <li><a href="#model-validation-and-distributed-mllib-results" id="toc-model-validation-and-distributed-mllib-results" class="nav-link" data-scroll-target="#model-validation-and-distributed-mllib-results"><span class="header-section-number">3.4</span> Model Validation and Distributed MLlib Results</a></li>
-  <li><a href="#dashboard-and-practical-application" id="toc-dashboard-and-practical-application" class="nav-link" data-scroll-target="#dashboard-and-practical-application"><span class="header-section-number">3.5</span> Dashboard and Practical Application</a></li>
+  <li><a href="#distributed-computing-and-pipeline-performance" id="toc-distributed-computing-and-pipeline-performance" class="nav-link" data-scroll-target="#distributed-computing-and-pipeline-performance"><span class="header-section-number">3.1</span> Distributed Computing and Pipeline Performance</a></li>
+  <li><a href="#statistical-results-and-findings" id="toc-statistical-results-and-findings" class="nav-link" data-scroll-target="#statistical-results-and-findings"><span class="header-section-number">3.2</span> Statistical Results and Findings</a></li>
+  <li><a href="#dashboard-and-practical-application" id="toc-dashboard-and-practical-application" class="nav-link" data-scroll-target="#dashboard-and-practical-application"><span class="header-section-number">3.3</span> Dashboard and Practical Application</a></li>
   </ul></li>
   <li><a href="#future-work-next-steps" id="toc-future-work-next-steps" class="nav-link" data-scroll-target="#future-work-next-steps"><span class="header-section-number">4</span> Future Work / Next Steps</a></li>
   <li><a href="#data-and-code-availability" id="toc-data-and-code-availability" class="nav-link" data-scroll-target="#data-and-code-availability"><span class="header-section-number">5</span> Data and Code Availability</a></li>
@@ -201,30 +202,30 @@ Table&nbsp;1: Summary of the original healthcare dataset.
 <div aria-describedby="tbl-dataset-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
+<col style="width: 40%">
+<col style="width: 30%">
+<col style="width: 30%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>FHIR Resource</th>
+<th style="text-align: left;">FHIR Resource</th>
 <th>Number of Records</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Patient</td>
+<td style="text-align: left;">Patient</td>
 <td>109</td>
 <td>Patient demographics</td>
 </tr>
 <tr class="even">
-<td>Encounter</td>
+<td style="text-align: left;">Encounter</td>
 <td>4,513</td>
 <td>Healthcare visits</td>
 </tr>
 <tr class="odd">
-<td>MedicationRequest</td>
+<td style="text-align: left;">MedicationRequest</td>
 <td>3,570</td>
 <td>Medication requests associated with visits</td>
 </tr>
@@ -265,53 +266,53 @@ Table&nbsp;2: Spark cluster configuration.
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>Component</th>
+<th style="text-align: left;">Component</th>
 <th>Configuration</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>EC2 instance type</td>
+<td style="text-align: left;">EC2 instance type</td>
 <td>t3.large</td>
 </tr>
 <tr class="even">
-<td>Master instances</td>
+<td style="text-align: left;">Master instances</td>
 <td>1</td>
 </tr>
 <tr class="odd">
-<td>Worker instances</td>
+<td style="text-align: left;">Worker instances</td>
 <td>3</td>
 </tr>
 <tr class="even">
-<td>CPU per instance</td>
+<td style="text-align: left;">CPU per instance</td>
 <td>2 vCPUs</td>
 </tr>
 <tr class="odd">
-<td>Memory per instance</td>
+<td style="text-align: left;">Memory per instance</td>
 <td>8 GB</td>
 </tr>
 <tr class="even">
-<td>Total worker cores</td>
+<td style="text-align: left;">Total worker cores</td>
 <td>6</td>
 </tr>
 <tr class="odd">
-<td>Configured executor memory</td>
+<td style="text-align: left;">Configured executor memory</td>
 <td>5 GB per executor</td>
 </tr>
 <tr class="even">
-<td>Operating system</td>
+<td style="text-align: left;">Operating system</td>
 <td>Ubuntu 24.04</td>
 </tr>
 <tr class="odd">
-<td>Apache Spark</td>
+<td style="text-align: left;">Apache Spark</td>
 <td>4.3.0</td>
 </tr>
 <tr class="even">
-<td>Java</td>
+<td style="text-align: left;">Java</td>
 <td>OpenJDK 21</td>
 </tr>
 <tr class="odd">
-<td>Storage</td>
+<td style="text-align: left;">Storage</td>
 <td>Amazon S3</td>
 </tr>
 </tbody>
@@ -400,30 +401,369 @@ Table&nbsp;3: Dataset sizes used for scalability experiments.
 </section>
 <section id="results" class="level1" data-number="3">
 <h1 data-number="3"><span class="header-section-number">3</span> Results</h1>
-<section id="pipeline-scaling-and-optimization-results" class="level2" data-number="3.1">
-<h2 data-number="3.1" class="anchored" data-anchor-id="pipeline-scaling-and-optimization-results"><span class="header-section-number">3.1</span> Pipeline Scaling and Optimization Results</h2>
-<p>[Insert data-scale and core-scaling comparison. Show the December six-core x1000 before/after run, input-byte reduction, shuffle volume, throughput, correctness and limitations of single benchmark runs. Include cost estimate as an estimate, not a confirmed bill.]</p>
-<!-- Figures: spark/figures/scaling.png; spark/figures/optimized.png. Tables: spark/results/benchmarks.csv; spark/results/optimized.csv; spark/results/pipeline_utc.csv. -->
+<section id="distributed-computing-and-pipeline-performance" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="distributed-computing-and-pipeline-performance"><span class="header-section-number">3.1</span> Distributed Computing and Pipeline Performance</h2>
+<p>In order to test the scalability of our distributed pipeline, we first increased the dataset size while keeping the number of available executor cores at six.</p>
+<div id="tbl-scaling-results" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-scaling-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Initial Spark pipeline performance across different dataset sizes.
+</figcaption>
+<div aria-describedby="tbl-scaling-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Replication Factor</th>
+<th style="text-align: right;">Processing Time (s)</th>
+<th style="text-align: right;">Throughput (visits/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1x</td>
+<td style="text-align: right;">69.83</td>
+<td style="text-align: right;">64.6</td>
+</tr>
+<tr class="even">
+<td>10x</td>
+<td style="text-align: right;">54.56</td>
+<td style="text-align: right;">827.2</td>
+</tr>
+<tr class="odd">
+<td>100x</td>
+<td style="text-align: right;">86.70</td>
+<td style="text-align: right;">5,205.3</td>
+</tr>
+<tr class="even">
+<td>1,000x</td>
+<td style="text-align: right;">265.92</td>
+<td style="text-align: right;">16,971.3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Based on the table above, although we increased the dataset size by a factor of 1,000, processing time increased by only about 3.8 times. We also noted that the fixed processing cost was a significant fraction of the overall time for small datasets.</p>
+<div id="fig-scaling" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/scaling.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Data scaling and strong scaling performance of the initial Spark pipeline."><img src="figures/scaling.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Data scaling and strong scaling performance of the initial Spark pipeline.
+</figcaption>
+</figure>
+</div>
+<p>Once we applied the optimizations mentioned in the earlier section, we tested the performance of our optimized pipeline.</p>
+<div id="tbl-optimization-results" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-optimization-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Processing time before and after optimization using the updated pipeline.
+</figcaption>
+<div aria-describedby="tbl-optimization-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Replication Factor</th>
+<th style="text-align: right;">Baseline (s)</th>
+<th style="text-align: right;">Optimized (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1x</td>
+<td style="text-align: right;">53.74</td>
+<td style="text-align: right;">52.49</td>
+</tr>
+<tr class="even">
+<td>10x</td>
+<td style="text-align: right;">61.38</td>
+<td style="text-align: right;">59.16</td>
+</tr>
+<tr class="odd">
+<td>100x</td>
+<td style="text-align: right;">92.77</td>
+<td style="text-align: right;">72.80</td>
+</tr>
+<tr class="even">
+<td>1,000x</td>
+<td style="text-align: right;">308.99</td>
+<td style="text-align: right;">185.92</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>As demonstrated in the table above, the optimization had little effect on smaller datasets. In contrast, for the largest dataset, the time taken decreased from 308.99 seconds to 185.92 seconds, showing a speedup of approximately 1.66 times and a 39.8% reduction in runtime.</p>
+<div id="fig-optimization" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-optimization-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/optimized.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Spark pipeline performance before and after optimization."><img src="figures/optimized.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-optimization-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Spark pipeline performance before and after optimization.
+</figcaption>
+</figure>
+</div>
+<p>As shown from the figures above, we see that the total size of input data that was read through Spark stages decreased from approximately 50.7 GB to 13.3 GB, whereas the size of shuffle data remained approximately 1.4 GB. This implies that the optimization helped in improving performance mainly by avoiding repeated reads and JSON parsing of the data.</p>
+<p>To analyze the performance of the optimized code, we varied the number of executor cores available while keeping the largest dataset.</p>
+<div id="tbl-strong-scaling" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-strong-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6: Strong scaling performance of the optimized pipeline.
+</figcaption>
+<div aria-describedby="tbl-strong-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Executor Cores</th>
+<th style="text-align: right;">Processing Time (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2</td>
+<td style="text-align: right;">264.91</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">202.69</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td style="text-align: right;">185.92</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Increasing the number of cores from 2 to 6 yielded an approximate 1.42 times speedup. We also found that performance improvement was not linearly dependent on computing resources.</p>
+<p>We next investigated the scalability of statistical modeling with Spark MLlib.</p>
+<div id="tbl-mllib-results" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mllib-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7: Distributed Poisson regression performance using Spark MLlib.
+</figcaption>
+<div aria-describedby="tbl-mllib-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Replication Factor</th>
+<th style="text-align: right;">Modeling Records</th>
+<th style="text-align: right;">Total Runtime (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1x</td>
+<td style="text-align: right;">4,494</td>
+<td style="text-align: right;">48.78</td>
+</tr>
+<tr class="even">
+<td>10x</td>
+<td style="text-align: right;">44,940</td>
+<td style="text-align: right;">51.35</td>
+</tr>
+<tr class="odd">
+<td>100x</td>
+<td style="text-align: right;">449,400</td>
+<td style="text-align: right;">60.77</td>
+</tr>
+<tr class="even">
+<td>1,000x</td>
+<td style="text-align: right;">4,494,000</td>
+<td style="text-align: right;">101.13</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>From the table above. while the number of modeling records scaled up by a factor of 1,000, the overall running time increased by only about 2.1 times. The distributed Poisson model produced similar rate ratios and adjusted means to the Statsmodels Poisson model.</p>
+<p>To sum up, we confirmed that our optimized workflow generated the same analytical tables as the baseline approach. Our results indicate that our system is scalable for data preparation and statistical modeling.</p>
 </section>
-<section id="medication-request-differences" class="level2" data-number="3.2">
-<h2 data-number="3.2" class="anchored" data-anchor-id="medication-request-differences"><span class="header-section-number">3.2</span> Medication-Request Differences</h2>
-<p>[Report AIC/BIC and dispersion; compare raw and adjusted means and gap confidence intervals for sex, era and visit category. Explain that attenuation is evidence of composition effects, not proof of causal mechanisms.]</p>
-<!-- Figures: analysis/figures/sex_era_raw_vs_adjusted.png; category_raw_vs_adjusted.png; gap_shrinkage.png. Results: analysis/results/model_fit.csv; raw_vs_adjusted.csv; gaps.csv; nb_irr.csv. -->
+<section id="statistical-results-and-findings" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="statistical-results-and-findings"><span class="header-section-number">3.2</span> Statistical Results and Findings</h2>
+<p>Using the evaluation criteria outlined in the previous section, the full negative binomial regression model was found to have the lowest AIC and BIC of all three models.</p>
+<div id="tbl-model-comparison" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-model-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8: Comparison of statistical models.
+</figcaption>
+<div aria-describedby="tbl-model-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">AIC</th>
+<th style="text-align: right;">BIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Full Poisson</td>
+<td style="text-align: right;">9,834.67</td>
+<td style="text-align: right;">9,937.24</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Negative binomial (visit category only)</td>
+<td style="text-align: right;">9,811.56</td>
+<td style="text-align: right;">9,869.26</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Full negative binomial</td>
+<td style="text-align: right;">9,636.56</td>
+<td style="text-align: right;">9,745.54</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>In addition, the full Poisson model had a Pearson dispersion value close to 1.51, indicating overdispersion. Hence, the full negative binomial model was chosen for the main analysis. Upon controlling for patient and encounter characteristics, three important observations emerged about request behaviors.</p>
+<p><strong>Finding 1: The difference between male and female patients nearly disappeared after adjustment.</strong></p>
+<p>We see that for male patients, before adjustment, made an average of 1.019 medication requests per visit while females made 0.640 requests per visit. However, after adjustment for visit category, age group, and visit era, the averages became 0.808 and 0.785, respectively.</p>
+<p>The difference reduced from 0.379 to 0.023 medication requests per visit, which is an approximate 94% reduction. The 95% confidence interval after adjustment also included zero.</p>
+<p><strong>Finding 2: Differences across time periods were partially explained by patient and encounter characteristics.</strong></p>
+<p>When we tried to compare encounters from 2001-2010 with encounters from 2016-2020, there was an initial difference of 0.636 medication requests per encounter. Adjustment reduced this difference by 0.364.</p>
+<div id="fig-sex-era" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sex-era-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/sex_era_raw_vs_adjusted.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: Raw and adjusted medication-request averages by sex and visit era."><img src="figures/sex_era_raw_vs_adjusted.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sex-era-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Raw and adjusted medication-request averages by sex and visit era.
+</figcaption>
+</figure>
+</div>
+<p>These results suggest that about 57% of the initial difference remained after adjustment due to differences in patient characteristics and visit types.</p>
+<p><strong>Finding 3: Differences between visit categories remained substantial after adjustment.</strong></p>
+<p>Check-up visits averaged 1.429 medication requests per visit, while problem or symptom visits averaged 0.513. After adjustment, the values were 1.287 and 0.551, respectively.</p>
+<p>About 80 percent of the original difference remained after adjusting for patient characteristics and visit era. This indicates that visit type is significantly associated with the number of medication requests.</p>
+<div id="fig-category" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-category-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/category_raw_vs_adjusted.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Raw and adjusted medication-request averages across visit categories."><img src="figures/category_raw_vs_adjusted.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-category-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Raw and adjusted medication-request averages across visit categories.
+</figcaption>
+</figure>
+</div>
+<p>The following table summarizes the three major comparisons.</p>
+<div id="tbl-adjusted-results" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-adjusted-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9: Differences in medication requests per visit before and after adjustment.
+</figcaption>
+<div aria-describedby="tbl-adjusted-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 15%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Comparison</th>
+<th style="text-align: right;">Raw Difference</th>
+<th style="text-align: right;">Adjusted Difference</th>
+<th>Adjusted 95% CI</th>
+<th style="text-align: right;">Gap Remaining</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Male vs.&nbsp;Female</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.023</td>
+<td>(-0.257, 0.327)</td>
+<td style="text-align: right;">6.0%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2001–2010 vs.&nbsp;2016–2020</td>
+<td style="text-align: right;">0.636</td>
+<td style="text-align: right;">0.364</td>
+<td>(0.180, 0.561)</td>
+<td style="text-align: right;">57.3%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Check-up vs.&nbsp;Problem/Symptom</td>
+<td style="text-align: right;">0.916</td>
+<td style="text-align: right;">0.737</td>
+<td>(0.494, 0.973)</td>
+<td style="text-align: right;">80.4%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>In order to further investigate the reasons behind check-up visits leading to more medication requests, we performed another analysis on medication renewals.</p>
+<p>Approximately 86% of all medication requests in the original data set were renewals. However, this rate differed greatly among different visit types.</p>
+<div id="tbl-renewal-results" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-renewal-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10: Percentage of medication requests classified as renewals across selected visit categories.
+</figcaption>
+<div aria-describedby="tbl-renewal-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Visit Category</th>
+<th style="text-align: right;">Renewal Percentage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Check-up</td>
+<td style="text-align: right;">96.8%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Problem/Symptom</td>
+<td style="text-align: right;">39.3%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Emergency</td>
+<td style="text-align: right;">17.9%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="fig-renewals" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-renewals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/renewal_by_category.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5: Comparison of renewed and newly observed medication requests across visit categories."><img src="figures/renewal_by_category.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-renewals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Comparison of renewed and newly observed medication requests across visit categories.
+</figcaption>
+</figure>
+</div>
+<p>Visits leading to more medication orders were mostly due to renewals rather than new medication orders. The fixed-effects Poisson regression for the patient yielded a rate ratio of 0.463 with a 95% confidence interval of 0.359-0.599, implying that visits for problems or symptoms had about 54% fewer medication orders than check-ups.</p>
+<p>The ambulatory-only model further confirmed our key findings. In the holdout experiment that involved 21 unseen patients and 800 visits, the observed and predicted average numbers of medication orders were 0.680 and 0.616 per visit, respectively. However, predictions were less accurate for smaller visit categories.</p>
+<p>These findings show the importance of accounting for patient and visit characteristics. Because the dataset is artificial, the findings illustrate the power of our analytical approach rather than real-world prescription practices.</p>
 </section>
-<section id="renewal-and-within-patient-findings" class="level2" data-number="3.3">
-<h2 data-number="3.3" class="anchored" data-anchor-id="renewal-and-within-patient-findings"><span class="header-section-number">3.3</span> Renewal and Within-Patient Findings</h2>
-<p>[Show renewed versus newly observed medication requests by visit category; explain the check-up finding, fixed-effects comparison, two-part breakdown, and descriptive pseudo-R-squared results. Distinguish observed medication history from confirmed refill status.]</p>
-<!-- Figure: analysis/figures/renewal_by_category.png. Tables: analysis/results/renewal_by_category.csv; within_patient.csv; two_part.csv; variance_explained.csv. -->
-</section>
-<section id="model-validation-and-distributed-mllib-results" class="level2" data-number="3.4">
-<h2 data-number="3.4" class="anchored" data-anchor-id="model-validation-and-distributed-mllib-results"><span class="header-section-number">3.4</span> Model Validation and Distributed MLlib Results</h2>
-<p>[Compare original-data holdout observed and predicted means, zero shares, and ambulatory sensitivity results. Note small-category uncertainty. Report MLlib agreement with Statsmodels Poisson and the x1–x1000 timing comparison.]</p>
-<!-- Evidence: analysis/results/holdout_calibration.csv; robustness_ambulatory.csv; spark/results/mllib_runs.csv; mllib_vs_statsmodels.csv; spark/MLLIB_RESULTS.md. -->
-</section>
-<section id="dashboard-and-practical-application" class="level2" data-number="3.5">
-<h2 data-number="3.5" class="anchored" data-anchor-id="dashboard-and-practical-application"><span class="header-section-number">3.5</span> Dashboard and Practical Application</h2>
-<p>[Describe the five tabs, filters, data sources and how the dashboard could help users compare visit groups. Explain that it is a local Streamlit application using precomputed outputs, not a publicly deployed live healthcare dashboard.]</p>
-<!-- Evidence: app/dashboard.py. Add an aggregate screenshot only if approved for publication. -->
+<section id="dashboard-and-practical-application" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="dashboard-and-practical-application"><span class="header-section-number">3.3</span> Dashboard and Practical Application</h2>
+<p>To help medication researchers use our results easily, we created an interactive dashboard with Streamlit. This dashboard links the Parquet outputs from our Spark pipeline with our regression model statistics.</p>
+<p>There are five key features of the dashboard:</p>
+<ul>
+<li><strong>Overview:</strong> Shows the distribution of medication requests and trends over time.</li>
+<li><strong>Raw vs.&nbsp;Adjusted:</strong> Shows the average medication request numbers before and after the statistical adjustment.</li>
+<li><strong>Who is in Each Group:</strong> Shows the characteristics of different groups of patients.</li>
+<li><strong>Explore Visits:</strong> Researchers can filter encounters based on the category of visit, sex, age group, and visit era.</li>
+<li><strong>Model Checks:</strong> Shows the comparisons between models, rate ratios, and model validation.</li>
+</ul>
+<p>Researchers no longer need to process large amounts of data or run separate statistical analyses; instead, they can use pre-computed results in one place.</p>
+<p>Further development and validation of this system using actual health care records could help medication researchers understand prescribing patterns and investigate differences between healthcare visits.</p>
 </section>
 </section>
 <section id="future-work-next-steps" class="level1" data-number="4">
@@ -846,6 +1186,38 @@ Georgetown University DSAN 6000. 2026. <span>“Synthetic FHIR Healthcare Record
   });
   </script>
 </div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
 
 
 

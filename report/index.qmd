@@ -40,7 +40,7 @@ We used the Synthetic FHIR Healthcare Records dataset provided in the DSAN 6000 
 Our dataset consists of three FHIR resources: Patient, Encounter, and Medication Request. Combined, these three resources have roughly 11 MB in size and include healthcare records for years between 1950 and 2022.
 
 | FHIR Resource | Number of Records | Description |
-|---|---|---|
+|:---|---|---|
 | Patient | 109 | Patient demographics |
 | Encounter | 4,513 | Healthcare visits |
 | MedicationRequest | 3,570 | Medication requests associated with visits |
@@ -49,7 +49,7 @@ Our dataset consists of three FHIR resources: Patient, Encounter, and Medication
 
 Our unit of analysis is the single visit to healthcare service. Outcome variable `n_medreq` denotes the number of unique medication requests corresponding to each visit. All encounters that did not have any request for medications were kept within our sample dataset, rather than being omitted.
 
-During exploratory data analysis, we conducted several data integrity tests, including checks on duplicates and missing values in IDs and dates. None of the aforementioned data issues was detected.
+During exploratory data analysis, we conducted several data integrity tests, including checks for duplicate IDs, missing patient and encounter references, and invalid visit dates. None of the aforementioned data issues was detected.
 
 Approximately 60% our observations had no medication requests. The mean count of requests per visit is about 0.79,  whereas variance was estimated at 1.50. Thus, our count data were highly over-dispersed. Additionally, we saw that each individual patient made multiple visits, namely from 3 to 152 visits per patient.
 
@@ -80,7 +80,7 @@ Last, we compared the Spark-generated encounter table with the initial pandas ta
 For the distributed computing and experimental design, we first set the distributed processing pipeline to run on a stand-alone Apache Spark cluster on AWS Learner Lab. Also, the cluster was comprised of one master instance and three worker instances. In this case the original instance was responsible for orchestrating the distributed processing.
 
 | Component | Configuration |
-|---|---|
+|:---|---|
 | EC2 instance type | t3.large |
 | Master instances | 1 |
 | Worker instances | 3 |
@@ -137,7 +137,7 @@ Based on the Akaike Information Criterion (AIC), Bayesian Information Criterion 
 
 In order to compare mean medication-request levels for each group, we computed both unadjusted and adjusted means. First, we obtained adjusted means using the method of g-computation, where the comparison group remains the same across all observations but accounts for the observed covariates. Also, the predictions obtained are then averaged over the data set.
 
-Moreover, we constructed 95% confidence intervals using 500 patient-level bootstrap replicates, in order to maintain the clustering effect within each sample. Additionally, we analyzed medication renewals. A medication request was defined as a renewal of a drug previously prescribed to the patient in earlier encounters. A patient fixed-effects Poisson model was used to investigate visit-category contrasts for individual patients.
+Moreover, we constructed 95% confidence intervals using 500 patient-level bootstrap replicates, in order to maintain the clustering effect within each sample. Additionally, we analyzed medication renewals. A medication request was classified as a renewal if the same medication had been requested for the patient in an earlier encounter. A patient fixed-effects Poisson model was used to investigate visit-category contrasts for individual patients.
 
 Finally, model validation was carried out by analyzing only ambulatory visits and using a patient-level holdout experiment. About 80% of the patients were chosen for model training, while 20% for the testing purposes.
 
@@ -151,35 +151,149 @@ Because Spark MLlib does not include a negative binomial regression family, the 
 
 # Results
 
-## Pipeline Scaling and Optimization Results
+## Distributed Computing and Pipeline Performance
 
-[Insert data-scale and core-scaling comparison. Show the December six-core x1000 before/after run, input-byte reduction, shuffle volume, throughput, correctness and limitations of single benchmark runs. Include cost estimate as an estimate, not a confirmed bill.]
+In order to test the scalability of our distributed pipeline, we first increased the dataset size while keeping the number of available executor cores at six.
 
-<!-- Figures: spark/figures/scaling.png; spark/figures/optimized.png. Tables: spark/results/benchmarks.csv; spark/results/optimized.csv; spark/results/pipeline_utc.csv. -->
+| Replication Factor | Processing Time (s) | Throughput (visits/s) |
+|---|---:|---:|
+| 1x | 69.83 | 64.6 |
+| 10x | 54.56 | 827.2 |
+| 100x | 86.70 | 5,205.3 |
+| 1,000x | 265.92 | 16,971.3 |
 
-## Medication-Request Differences
+: Initial Spark pipeline performance across different dataset sizes. {#tbl-scaling-results}
 
-[Report AIC/BIC and dispersion; compare raw and adjusted means and gap confidence intervals for sex, era and visit category. Explain that attenuation is evidence of composition effects, not proof of causal mechanisms.]
+Based on the table above, although we increased the dataset size by a factor of 1,000, processing time increased by only about 3.8 times. We also noted that the fixed processing cost was a significant fraction of the overall time for small datasets.
 
-<!-- Figures: analysis/figures/sex_era_raw_vs_adjusted.png; category_raw_vs_adjusted.png; gap_shrinkage.png. Results: analysis/results/model_fit.csv; raw_vs_adjusted.csv; gaps.csv; nb_irr.csv. -->
+![Data scaling and strong scaling performance of the initial Spark pipeline.](figures/scaling.png){#fig-scaling width=90%}
 
-## Renewal and Within-Patient Findings
+Once we applied the optimizations mentioned in the earlier section, we tested the performance of our optimized pipeline.
 
-[Show renewed versus newly observed medication requests by visit category; explain the check-up finding, fixed-effects comparison, two-part breakdown, and descriptive pseudo-R-squared results. Distinguish observed medication history from confirmed refill status.]
+| Replication Factor | Baseline (s) | Optimized (s) |
+|---|---:|---:|
+| 1x | 53.74 | 52.49 |
+| 10x | 61.38 | 59.16 |
+| 100x | 92.77 | 72.80 |
+| 1,000x | 308.99 | 185.92 |
 
-<!-- Figure: analysis/figures/renewal_by_category.png. Tables: analysis/results/renewal_by_category.csv; within_patient.csv; two_part.csv; variance_explained.csv. -->
+: Processing time before and after optimization using the updated pipeline. {#tbl-optimization-results}
 
-## Model Validation and Distributed MLlib Results
+As demonstrated in the table above, the optimization had little effect on smaller datasets. In contrast, for the largest dataset, the time taken decreased from 308.99 seconds to 185.92 seconds, showing a speedup of approximately 1.66 times and a 39.8% reduction in runtime.
 
-[Compare original-data holdout observed and predicted means, zero shares, and ambulatory sensitivity results. Note small-category uncertainty. Report MLlib agreement with Statsmodels Poisson and the x1–x1000 timing comparison.]
+![Spark pipeline performance before and after optimization.](figures/optimized.png){#fig-optimization width=90%}
 
-<!-- Evidence: analysis/results/holdout_calibration.csv; robustness_ambulatory.csv; spark/results/mllib_runs.csv; mllib_vs_statsmodels.csv; spark/MLLIB_RESULTS.md. -->
+As shown from the figures above, we see that the total size of input data that was read through Spark stages decreased from approximately 50.7 GB to 13.3 GB, whereas the shuffle volume remained approximately 1.4 GB. This implies that the optimization helped in improving performance mainly by avoiding repeated reads and JSON parsing of the data.
+
+To analyze the performance of the optimized code, we varied the number of executor cores available while keeping the largest dataset.
+
+| Executor Cores | Processing Time (s) |
+|---|---:|
+| 2 | 264.91 |
+| 4 | 202.69 |
+| 6 | 185.92 |
+
+: Strong scaling performance of the optimized pipeline. {#tbl-strong-scaling}
+
+Increasing the number of cores from 2 to 6 yielded an approximate 1.42 times speedup. We also found that performance improvement was not linearly dependent on computing resources.
+
+We next investigated the scalability of statistical modeling with Spark MLlib.
+
+| Replication Factor | Modeling Records | Total Runtime (s) |
+|---|---:|---:|
+| 1x | 4,494 | 48.78 |
+| 10x | 44,940 | 51.35 |
+| 100x | 449,400 | 60.77 |
+| 1,000x | 4,494,000 | 101.13 |
+
+: Distributed Poisson regression performance using Spark MLlib. {#tbl-mllib-results}
+
+From the table above. while the number of modeling records scaled up by a factor of 1,000, the overall running time increased by only about 2.1 times. The distributed Poisson model produced similar rate ratios and adjusted means to the Statsmodels Poisson model.
+
+To sum up, we confirmed that our optimized workflow generated the same analytical tables as the baseline approach. Our results indicate that our system is scalable for data preparation and statistical modeling.
+
+## Statistical Results and Findings
+
+Using the evaluation criteria outlined in the previous section, the full negative binomial regression model was found to have the lowest AIC and BIC of all three models.
+
+| Model | AIC | BIC |
+|:---|---:|---:|
+| Full Poisson | 9,834.67 | 9,937.24 |
+| Negative binomial (visit category only) | 9,811.56 | 9,869.26 |
+| Full negative binomial | 9,636.56 | 9,745.54 |
+
+: Comparison of statistical models. {#tbl-model-comparison}
+
+In addition, the full Poisson model had a Pearson dispersion value close to 1.51, indicating overdispersion. Hence, the full negative binomial model was chosen for the main analysis. Upon controlling for patient and encounter characteristics, three important observations emerged about request behaviors.
+
+**Finding 1: The difference between male and female patients nearly disappeared after adjustment.**
+
+We see that for male patients, before adjustment, made an average of 1.019 medication requests per visit while females made 0.640 requests per visit. However, after adjustment for visit category, age group, and visit era, the averages became 0.808 and 0.785, respectively.
+
+The difference reduced from 0.379 to 0.023 medication requests per visit, which is an approximate 94% reduction. The 95% confidence interval after adjustment also included zero.
+
+**Finding 2: Differences across time periods were partially explained by patient and encounter characteristics.**
+
+When we tried to compare encounters from 2001-2010 with encounters from 2016-2020, there was an initial difference of 0.636 medication requests per encounter. Adjustment reduced this difference to 0.364.
+
+![Raw and adjusted medication-request averages by sex and visit era.](figures/sex_era_raw_vs_adjusted.png){#fig-sex-era width=90%}
+
+As we see from the figure above, approximately 43% of the original difference was removed after adjusting for patient and encounter characteristics. The remaining 57% was not explained by those adjustments.
+
+**Finding 3: Differences between visit categories remained substantial after adjustment.**
+
+Check-up visits averaged 1.429 medication requests per visit, while problem or symptom visits averaged 0.513. After adjustment, the values were 1.287 and 0.551, respectively.
+
+About 80 percent of the original difference remained after adjusting for patient characteristics and visit era. This indicates that visit type is significantly associated with the number of medication requests.
+
+![Raw and adjusted medication-request averages across visit categories.](figures/category_raw_vs_adjusted.png){#fig-category width=90%}
+
+The following table summarizes the three major comparisons.
+
+| Comparison | Raw Difference | Adjusted Difference | Adjusted 95% CI | Gap Remaining |
+|:---|---:|---:|---|---:|
+| Male vs. Female | 0.379 | 0.023 | (-0.257, 0.327) | 6.0% |
+| 2001–2010 vs. 2016–2020 | 0.636 | 0.364 | (0.180, 0.561) | 57.3% |
+| Check-up vs. Problem/Symptom | 0.916 | 0.737 | (0.494, 0.973) | 80.4% |
+
+: Differences in medication requests per visit before and after adjustment. {#tbl-adjusted-results}
+
+In order to further investigate the reasons behind check-up visits leading to more medication requests, we performed another analysis on medication renewals.
+
+Approximately 86% of all medication requests in the original data set were renewals. However, this rate differed greatly among different visit types.
+
+| Visit Category | Renewal Percentage |
+|:---|---:|
+| Check-up | 96.8% |
+| Problem/Symptom | 39.3% |
+| Emergency | 17.9% |
+
+: Percentage of medication requests classified as renewals across selected visit categories. {#tbl-renewal-results}
+
+![Comparison of renewed and newly observed medication requests across visit categories.](figures/renewal_by_category.png){#fig-renewals width=90%}
+
+Visits leading to more medication orders were mostly due to renewals rather than new medication orders. The fixed-effects Poisson regression for the patient yielded a rate ratio of 0.463 with a 95% confidence interval of 0.359-0.599, implying that visits for problems or symptoms had about 54% fewer medication orders than check-ups.
+
+The ambulatory-only model produced similar findings regarding differences across sex and time periods. In the holdout experiment that involved 21 unseen patients and 800 visits, the observed and predicted average numbers of medication orders were 0.680 and 0.616 per visit, respectively. However, predictions were less accurate for smaller visit categories.
+
+These findings show the importance of accounting for patient and visit characteristics. Because the dataset is artificial, the findings illustrate the power of our analytical approach rather than real-world prescription practices.
 
 ## Dashboard and Practical Application
 
-[Describe the five tabs, filters, data sources and how the dashboard could help users compare visit groups. Explain that it is a local Streamlit application using precomputed outputs, not a publicly deployed live healthcare dashboard.]
+To help medication researchers use our results easily, we created an interactive dashboard with Streamlit. This dashboard links the Parquet outputs from our Spark pipeline with our regression model statistics.
 
-<!-- Evidence: app/dashboard.py. Add an aggregate screenshot only if approved for publication. -->
+There are five key features of the dashboard:
+
+- **Overview:** Shows the distribution of medication requests and trends over time.
+- **Raw vs. Adjusted:** Shows the average medication request numbers before and after the statistical adjustment.
+- **Who is in Each Group:** Shows the characteristics of different groups of patients.
+- **Explore Visits:** Researchers can filter encounters based on the category of visit, sex, age group, and visit era.
+- **Model Checks:** Shows the comparisons between models, rate ratios, and model validation.
+
+Researchers no longer need to process large amounts of data or run separate statistical analyses; instead, they can use pre-computed results in one place.
+
+Further development and validation of this system using actual health care records could help medication researchers understand prescribing patterns and investigate differences between healthcare visits.
+
 
 # Future Work / Next Steps
 
