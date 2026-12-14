@@ -35,9 +35,9 @@ By combining statistical analysis and distributed computing, this project seeks 
 
 ## Data Source and Exploratory Analysis
 
-We used the Synthetic FHIR Healthcare Records dataset provided in the DSAN 6000 course [@dsan6000-fhir]. The dataset consists of 22 newline-delimited JSON (NDJSON) files and occupies roughly 27.5 MB, while located in the publicly-accessible S3 bucket from Amazon at `s3://dsan6000-final/healthcare/FHIR/`.
+We used the Synthetic FHIR Healthcare Records dataset provided in the DSAN 6000 course [@dsan6000-fhir] [@walonoski2018]. The dataset consists of 22 newline-delimited JSON (NDJSON) files and occupies roughly 27.5 MB, while located in the publicly-accessible S3 bucket from Amazon at `s3://dsan6000-final/healthcare/FHIR/`.
 
-Our dataset consists of three FHIR resources: Patient, Encounter, and Medication Request. Combined, these three resources have roughly 11 MB in size and include healthcare records for years between 1950 and 2022.
+Our dataset consists of three FHIR resources: Patient, Encounter, and Medication Request [@hl7-fhir]. Combined, these three resources have roughly 11 MB in size and include healthcare records for years between 1950 and 2022.
 
 | FHIR Resource | Number of Records | Description |
 |:---|---|---|
@@ -57,7 +57,7 @@ Despite the fact that our sample consisted of 144 healthcare providers, there we
 
 ## Data Processing Pipeline
 
-We developed an ETL pipeline in PySpark to transform the nested FHIR records to structured analytical tables.
+We developed an ETL pipeline in PySpark to transform the nested FHIR records to structured analytical tables [@zaharia2016].
 
 In the extraction step, the pipeline loads Patient, Encounter, and MedicationRequest records from Amazon S3. In the transformation step, it extracts the needed fields from nested JSON structures and normalizes the patient and encounter IDs.
 
@@ -71,7 +71,7 @@ In the loading step, the resulting tables are saved as three Parquet tables:
 - `med_requests`: Individual medication-request records.
 - `by_type`: Aggregated statistics of medication requests by encounter class and type.
 
-Furthermore, we have used Parquet format due to its column-oriented storage system, which allows fast access to chosen columns. The tables are used as a starting point for our models and Streamlit application.
+Furthermore, we have used Parquet format due to its column-oriented storage system, which allows fast access to chosen columns [@apache-parquet]. The tables are used as a starting point for our models and Streamlit application.
 
 Last, we compared the Spark-generated encounter table with the initial pandas table used in the exploratory analysis
 
@@ -127,13 +127,13 @@ As the results, we see that the performance-optimized pipeline contained the sam
 
 For statistical modeling and validation, we categorized each visit into eight main visit types after data processing, including check-up, chronic follow-up, problem or symptom, inpatient, emergency, well child, pre- or postnatal, and procedure or vaccination. We also excluded 19 visits coded as others, leaving 4494 visits from 109 patients in the modeling dataset.
 
-The explanatory variables included visit category, patient sex, age group, and visit era. So due to over-dispersion, Poisson regression was compared to negative binomial regression. The following models were specified:
+The explanatory variables included visit category, patient sex, age group, and visit era. So due to over-dispersion, Poisson regression was compared to negative binomial regression [@statsmodels-nb]. The following models were specified:
 
 1. Full Poisson regression.
 2. Negative binomial regression using visit category only.
 3. Full negative binomial regression incorporating visit category, age group, sex, and visit era.
 
-Based on the Akaike Information Criterion (AIC), Bayesian Information Criterion (BIC), and dispersion diagnostics. we selected the most appropriate regression model. Because there were multiple encounters per patient, we used patient-clustered standard errors to account for dependence within the same patient.
+Based on the Akaike Information Criterion (AIC), Bayesian Information Criterion (BIC), and dispersion diagnostics. we selected the most appropriate regression model. Because there were multiple encounters per patient, we used patient-clustered standard errors to account for dependence within the same patient [@cameron2015].
 
 In order to compare mean medication-request levels for each group, we computed both unadjusted and adjusted means. First, we obtained adjusted means using the method of g-computation, where the comparison group remains the same across all observations but accounts for the observed covariates. Also, the predictions obtained are then averaged over the data set.
 
@@ -147,7 +147,7 @@ To assess whether the same statistical analysis can be done on large datasets, w
 
 The distributed model is using the same dependent and independent variables as in the case of the Statsmodels Poisson regression. We also assessed both datasets, and we compared the estimated rate ratios and adjusted mean values to Statsmodels.
 
-Because Spark MLlib does not include a negative binomial regression family, the negative binomial model, patient cluster inference, and bootstrap confidence intervals had to be created separately in Statsmodels.
+Because Spark MLlib does not include a negative binomial regression family [@spark-mllib], the negative binomial model, patient cluster inference, and bootstrap confidence intervals had to be created separately in Statsmodels.
 
 # Results
 
@@ -323,6 +323,8 @@ The repository includes the following components:
 - `report/`: Final Quarto manuscript.
 
 Instructions for reproducing the analysis and running the pipeline are provided in the repository's README file. The repository is currently private, and access is available to authorized collaborators.
+
+ChatGPT and Codex were used throughout the project to assist with code debugging, technical troubleshooting, report organization, wording refinement, and formatting [@openai-chatgpt; @openai-codex]. The authors take responsibility for the final implementation, analysis, and interpretation of the results.
 
 # References {.unnumbered}
 
