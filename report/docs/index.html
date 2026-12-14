@@ -145,7 +145,7 @@ div.csl-indent {
   <li><a href="#data-and-methods" id="toc-data-and-methods" class="nav-link" data-scroll-target="#data-and-methods"><span class="header-section-number">2</span> Data and Methods</a>
   <ul class="collapse">
   <li><a href="#data-source-and-exploratory-analysis" id="toc-data-source-and-exploratory-analysis" class="nav-link" data-scroll-target="#data-source-and-exploratory-analysis"><span class="header-section-number">2.1</span> Data Source and Exploratory Analysis</a></li>
-  <li><a href="#data-pipeline-and-system-architecture" id="toc-data-pipeline-and-system-architecture" class="nav-link" data-scroll-target="#data-pipeline-and-system-architecture"><span class="header-section-number">2.2</span> Data Pipeline and System Architecture</a></li>
+  <li><a href="#data-processing-pipeline" id="toc-data-processing-pipeline" class="nav-link" data-scroll-target="#data-processing-pipeline"><span class="header-section-number">2.2</span> Data Processing Pipeline</a></li>
   <li><a href="#distributed-computing-and-experimental-design" id="toc-distributed-computing-and-experimental-design" class="nav-link" data-scroll-target="#distributed-computing-and-experimental-design"><span class="header-section-number">2.3</span> Distributed Computing and Experimental Design</a></li>
   <li><a href="#pipeline-optimization" id="toc-pipeline-optimization" class="nav-link" data-scroll-target="#pipeline-optimization"><span class="header-section-number">2.4</span> Pipeline Optimization</a></li>
   <li><a href="#statistical-modeling-and-validation" id="toc-statistical-modeling-and-validation" class="nav-link" data-scroll-target="#statistical-modeling-and-validation"><span class="header-section-number">2.5</span> Statistical Modeling and Validation</a></li>
@@ -191,37 +191,211 @@ div.csl-indent {
 <h1 data-number="2"><span class="header-section-number">2</span> Data and Methods</h1>
 <section id="data-source-and-exploratory-analysis" class="level2" data-number="2.1">
 <h2 data-number="2.1" class="anchored" data-anchor-id="data-source-and-exploratory-analysis"><span class="header-section-number">2.1</span> Data Source and Exploratory Analysis</h2>
-<p>We use the course’s synthetic FHIR healthcare extract <span class="citation" data-cites="dsan6000-fhir">(<a href="#ref-dsan6000-fhir" role="doc-biblioref">Georgetown University DSAN 6000 2026</a>)</span>.</p>
-<p>[Identify the public S3 source, 22 NDJSON files (~27.5 MB), the three resources (~11 MB), patient/encounter/request counts, coverage, quality checks, zero counts, overdispersion, and provider sample-size problem.]</p>
-<!-- Evidence: eda/EDA_notes.md, eda/build_tables.py, eda/figures/eda_overview.png, deliverables/DSAN6000_EDA_Progress_Report.pdf. -->
+<p>We used the Synthetic FHIR Healthcare Records dataset provided in the DSAN 6000 course <span class="citation" data-cites="dsan6000-fhir">(<a href="#ref-dsan6000-fhir" role="doc-biblioref">Georgetown University DSAN 6000 2026</a>)</span>. The dataset consists of 22 newline-delimited JSON (NDJSON) files and occupies roughly 27.5 MB, while located in the publicly-accessible S3 bucket from Amazon at <code>s3://dsan6000-final/healthcare/FHIR/</code>.</p>
+<p>Our dataset consists of three FHIR resources: Patient, Encounter, and Medication Request. Combined, these three resources have roughly 11 MB in size and include healthcare records for years between 1950 and 2022.</p>
+<div id="tbl-dataset" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dataset-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Summary of the original healthcare dataset.
+</figcaption>
+<div aria-describedby="tbl-dataset-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>FHIR Resource</th>
+<th>Number of Records</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Patient</td>
+<td>109</td>
+<td>Patient demographics</td>
+</tr>
+<tr class="even">
+<td>Encounter</td>
+<td>4,513</td>
+<td>Healthcare visits</td>
+</tr>
+<tr class="odd">
+<td>MedicationRequest</td>
+<td>3,570</td>
+<td>Medication requests associated with visits</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Our unit of analysis is the single visit to healthcare service. Outcome variable <code>n_medreq</code> denotes the number of unique medication requests corresponding to each visit. All encounters that did not have any request for medications were kept within our sample dataset, rather than being omitted.</p>
+<p>During exploratory data analysis, we conducted several data integrity tests, including checks on duplicates and missing values in IDs and dates. None of the aforementioned data issues was detected.</p>
+<p>Approximately 60% our observations had no medication requests. The mean count of requests per visit is about 0.79, whereas variance was estimated at 1.50. Thus, our count data were highly over-dispersed. Additionally, we saw that each individual patient made multiple visits, namely from 3 to 152 visits per patient.</p>
+<p>Despite the fact that our sample consisted of 144 healthcare providers, there were only three providers who provided services to 10 or more distinct patients. Therefore, our further analysis is focused on visit categories.</p>
 </section>
-<section id="data-pipeline-and-system-architecture" class="level2" data-number="2.2">
-<h2 data-number="2.2" class="anchored" data-anchor-id="data-pipeline-and-system-architecture"><span class="header-section-number">2.2</span> Data Pipeline and System Architecture</h2>
-<p>[Explain extraction of nested JSON fields and IDs, UTC timestamp handling, integrity checks, distinct request counts, left joins preserving zero-request visits, demographic enrichment, and three Parquet outputs. Discuss the pandas reference pipeline and verification.]</p>
-<p>[Insert architecture diagram: S3 FHIR NDJSON -&gt; PySpark ETL -&gt; visits / med_requests / by_type Parquet -&gt; Statsmodels, Spark MLlib, and Streamlit. Dashboard also reads model result CSVs.]</p>
-<!-- Evidence: spark/pipeline.py, eda/build_tables.py, analysis/prep.py. -->
+<section id="data-processing-pipeline" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="data-processing-pipeline"><span class="header-section-number">2.2</span> Data Processing Pipeline</h2>
+<p>We developed an ETL pipeline in PySpark to transform the nested FHIR records to structured analytical tables.</p>
+<p>In the extraction step, the pipeline loads Patient, Encounter, and MedicationRequest records from Amazon S3. In the transformation step, it extracts the needed fields from nested JSON structures and normalizes the patient and encounter IDs.</p>
+<p>Additionally, the medication requests are grouped by encounter ID, at the same time, we calculated the number of distinct request IDs. Then, to keep encounters without medication requests, we performed a left join between the encounter table and the medication-request counts. Null values in the request counts are filled with zero.</p>
+<p>Also, the resulting encounter table is joined with patient demographics to get the sex and age at the time of visit. Timestamps are handled in Coordinated Universal Time (UTC) to ensure consistency across computing environments.</p>
+<p>In the loading step, the resulting tables are saved as three Parquet tables:</p>
+<ul>
+<li><code>visits</code>: Encounter-level records with medication-request counts and patient characteristics.</li>
+<li><code>med_requests</code>: Individual medication-request records.</li>
+<li><code>by_type</code>: Aggregated statistics of medication requests by encounter class and type.</li>
+</ul>
+<p>Furthermore, we have used Parquet format due to its column-oriented storage system, which allows fast access to chosen columns. The tables are used as a starting point for our models and Streamlit application.</p>
+<p>Last, we compared the Spark-generated encounter table with the initial pandas table used in the exploratory analysis</p>
 </section>
 <section id="distributed-computing-and-experimental-design" class="level2" data-number="2.3">
 <h2 data-number="2.3" class="anchored" data-anchor-id="distributed-computing-and-experimental-design"><span class="header-section-number">2.3</span> Distributed Computing and Experimental Design</h2>
-<p>[Describe the AWS standalone cluster, worker and executor configuration, S3A connector, UUID-prefix replication, x1/x10/x100/x1000 experiments, and fixed-data core scaling. Replication is for benchmarking only.]</p>
-<p>[Describe timing, throughput, stage input bytes and shuffle measurements. Distinguish the November baseline and December UTC/request-output pipeline.]</p>
-<!-- Evidence: spark/CLUSTER_SETUP.md, spark/replicate.py, spark/run_benchmarks.sh, spark/run_optimized.sh, spark/results/benchmarks.csv, spark/results/pipeline_utc.csv. -->
+<p>For the distributed computing and experimental design, we first set the distributed processing pipeline to run on a stand-alone Apache Spark cluster on AWS Learner Lab. Also, the cluster was comprised of one master instance and three worker instances. In this case the original instance was responsible for orchestrating the distributed processing.</p>
+<div id="tbl-cluster" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-cluster-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Spark cluster configuration.
+</figcaption>
+<div aria-describedby="tbl-cluster-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>EC2 instance type</td>
+<td>t3.large</td>
+</tr>
+<tr class="even">
+<td>Master instances</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>Worker instances</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>CPU per instance</td>
+<td>2 vCPUs</td>
+</tr>
+<tr class="odd">
+<td>Memory per instance</td>
+<td>8 GB</td>
+</tr>
+<tr class="even">
+<td>Total worker cores</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td>Configured executor memory</td>
+<td>5 GB per executor</td>
+</tr>
+<tr class="even">
+<td>Operating system</td>
+<td>Ubuntu 24.04</td>
+</tr>
+<tr class="odd">
+<td>Apache Spark</td>
+<td>4.3.0</td>
+</tr>
+<tr class="even">
+<td>Java</td>
+<td>OpenJDK 21</td>
+</tr>
+<tr class="odd">
+<td>Storage</td>
+<td>Amazon S3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Since the initial dataset was quite small, we created a data replication script to evaluate the pipeline’s scalability. Hence, the data replicas are made by giving unique prefixes to patient ID, encounter ID, and medication request ID and their references. Thus, the relationships among patients, encounters, and medication requests will be preserved in the replicas of the dataset.</p>
+<div id="tbl-replication" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-replication-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Dataset sizes used for scalability experiments.
+</figcaption>
+<div aria-describedby="tbl-replication-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Replication Factor</th>
+<th style="text-align: right;">Encounters</th>
+<th style="text-align: right;">Medication Requests</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1x</td>
+<td style="text-align: right;">4,513</td>
+<td style="text-align: right;">3,570</td>
+</tr>
+<tr class="even">
+<td>10x</td>
+<td style="text-align: right;">45,130</td>
+<td style="text-align: right;">35,700</td>
+</tr>
+<tr class="odd">
+<td>100x</td>
+<td style="text-align: right;">451,300</td>
+<td style="text-align: right;">357,000</td>
+</tr>
+<tr class="even">
+<td>1,000x</td>
+<td style="text-align: right;">4,513,000</td>
+<td style="text-align: right;">3,570,000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>During the proccess, we found that. the largest replicated dataset achieved was approximately 11 GB, which exceeded the memory size of one EC2 worker. Therefore, we conducted two types of scalability experiments:</p>
+<ul>
+<li><strong>Data scaling:</strong> Increase the amount of data to use, keeping six executor cores available.</li>
+<li><strong>Strong scaling:</strong> Use the largest data set and change the number of available executor cores to two, four, and six.</li>
+</ul>
+<p>The performance metrics included processing time, throughput, shuffle volume, and total input data read across Spark stages. The replicated data sets were used only for computing performance tests. All statistical results were obtained using the original data set.</p>
 </section>
 <section id="pipeline-optimization" class="level2" data-number="2.4">
 <h2 data-number="2.4" class="anchored" data-anchor-id="pipeline-optimization"><span class="header-section-number">2.4</span> Pipeline Optimization</h2>
-<p>[Explain explicit schema, MEMORY_AND_DISK persistence and materialization, cheaper counts, and why they reduce repeated reads. Describe output equivalence checks. Do not claim repartitioning or explicit broadcast hints were implemented.]</p>
-<!-- Evidence: spark/pipeline.py, spark/OPTIMIZATION.md, spark/results/optimized.csv. -->
+<p>So we found that the initial Spark pipeline repeatedly read and parsed the original JSON files during different processing operations. This introduced additional storage I/O and computational overhead. In order to resolve this issue, and improve performance, we applied three major performance optimization techniques:</p>
+<ol type="1">
+<li>We used explicit schemas for the FHIR resources in order to eliminate the need for additional data scans during automatic schema inference.</li>
+<li>We stored the flattened Patient, Encounter, and MedicationRequest tables using Spark’s <code>MEMORY_AND_DISK</code> storage level. In this case, any further processing steps could reuse precomputed data rather than parsing the initial JSON files again.</li>
+<li>We reduced the unnecessary recomputation by obtaining row counts from cached tables or previously written Parquet outputs.</li>
+</ol>
+<p>As the results, we see that the performance-optimized pipeline contained the same data processing workflow as the initial one. Also, we measured its performance on the same replicated datasets and ensured that the generated analytical tables were the same as in the previous case.</p>
 </section>
 <section id="statistical-modeling-and-validation" class="level2" data-number="2.5">
 <h2 data-number="2.5" class="anchored" data-anchor-id="statistical-modeling-and-validation"><span class="header-section-number">2.5</span> Statistical Modeling and Validation</h2>
-<p>[Define outcome n_medreq, modeling sample, eight categories, age bands, sex and eras. Explain model choice, NB2 log-link, clustered SEs, adjusted means via g-computation, 500-patient-bootstrap replicates, ambulatory sensitivity analysis and patient holdout.]</p>
-<p>[Describe the operational renewal definition, within-patient fixed-effects Poisson regression, two-part descriptive comparison, and pseudo-R-squared comparison.]</p>
-<!-- Evidence: analysis/prep.py, analysis/model.py, analysis/beyond.py, analysis/RESULTS.md. -->
+<p>For statistical modeling and validation, we categorized each visit into eight main visit types after data processing, including check-up, chronic follow-up, problem or symptom, inpatient, emergency, well child, pre- or postnatal, and procedure or vaccination. We also excluded 19 visits coded as others, leaving 4494 visits from 109 patients in the modeling dataset.</p>
+<p>The explanatory variables included visit category, patient sex, age group, and visit era. So due to over-dispersion, Poisson regression was compared to negative binomial regression. The following models were specified:</p>
+<ol type="1">
+<li>Full Poisson regression.</li>
+<li>Negative binomial regression using visit category only.</li>
+<li>Full negative binomial regression incorporating visit category, age group, sex, and visit era.</li>
+</ol>
+<p>Based on the Akaike Information Criterion (AIC), Bayesian Information Criterion (BIC), and dispersion diagnostics. we selected the most appropriate regression model. Because there were multiple encounters per patient, we used patient-clustered standard errors to account for dependence within the same patient.</p>
+<p>In order to compare mean medication-request levels for each group, we computed both unadjusted and adjusted means. First, we obtained adjusted means using the method of g-computation, where the comparison group remains the same across all observations but accounts for the observed covariates. Also, the predictions obtained are then averaged over the data set.</p>
+<p>Moreover, we constructed 95% confidence intervals using 500 patient-level bootstrap replicates, in order to maintain the clustering effect within each sample. Additionally, we analyzed medication renewals. A medication request was defined as a renewal of a drug previously prescribed to the patient in earlier encounters. A patient fixed-effects Poisson model was used to investigate visit-category contrasts for individual patients.</p>
+<p>Finally, model validation was carried out by analyzing only ambulatory visits and using a patient-level holdout experiment. About 80% of the patients were chosen for model training, while 20% for the testing purposes.</p>
 </section>
 <section id="distributed-statistical-modeling" class="level2" data-number="2.6">
 <h2 data-number="2.6" class="anchored" data-anchor-id="distributed-statistical-modeling"><span class="header-section-number">2.6</span> Distributed Statistical Modeling</h2>
-<p>[Describe MLlib Poisson GLM, log link, dummy variables and reference levels, g-computation and cross-implementation comparison. The main NB2 inference remains in Statsmodels; MLlib does not fit it.]</p>
-<!-- Evidence: spark/mllib_model.py, spark/compare_mllib.py, spark/MLLIB_RESULTS.md. -->
+<p>To assess whether the same statistical analysis can be done on large datasets, we built a distributed Poisson generalized linear model using Spark MLlib.</p>
+<p>The distributed model is using the same dependent and independent variables as in the case of the Statsmodels Poisson regression. We also assessed both datasets, and we compared the estimated rate ratios and adjusted mean values to Statsmodels.</p>
+<p>Because Spark MLlib does not include a negative binomial regression family, the negative binomial model, patient cluster inference, and bootstrap confidence intervals had to be created separately in Statsmodels.</p>
 </section>
 </section>
 <section id="results" class="level1" data-number="3">
