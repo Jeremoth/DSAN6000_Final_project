@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.26">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Juncheng (Jeremy) Han">
+<meta name="author" content="Tianyu Zhao">
+<meta name="dcterms.date" content="2026-12-13">
+
+<title>Making Sense of Differences in Medication Requests</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-4d7f0bce1131f3e5f9547cd857cfbfc8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+
+
+<link rel="stylesheet" href="style.css">
+<meta name="citation_title" content="Making Sense of Differences in Medication Requests">
+<meta name="citation_abstract" content="This project aims to help medication researchers and others studying medications gain insight into the reasons for differences in medication request patterns across healthcare visits. Using a synthetic dataset of FHIR-based healthcare records, we built a scalable data-processing pipeline on Apache Spark and AWS. Our pipeline processed up to 4.5 million replicated visits, with optimizations cutting runtime by 39.8%. Negative binomial regression helped us conclude that the difference between male and female patients decreased by 94% after adjustment, whereas 80% of the difference between check-ups and problem-related visits remained the same. One possible reason was medication renewals. We also created an interactive dashboard to visualize our results.
+">
+<meta name="citation_author" content="Juncheng (Jeremy) Han">
+<meta name="citation_author" content="Tianyu Zhao">
+<meta name="citation_publication_date" content="2026-12-13">
+<meta name="citation_cover_date" content="2026-12-13">
+<meta name="citation_year" content="2026">
+<meta name="citation_online_date" content="2026-12-13">
+<meta name="citation_language" content="en">
+<meta name="citation_reference" content="citation_title=Synthetic FHIR healthcare records;,citation_author=Georgetown University DSAN 6000;,citation_publication_date=2026;,citation_cover_date=2026;,citation_year=2026;,citation_fulltext_html_url=https://jjacobs.me/dsan6000/final-project/healthcare/index.html;">
+<meta name="citation_reference" content="citation_title=Synthea: An approach, method, and software mechanism for generating synthetic patients and the synthetic electronic health care record;,citation_author=Jason Walonoski;,citation_author=Mark Kramer;,citation_author=Joseph Nichols;,citation_author=Andre Quina;,citation_author=Chris Moesel;,citation_author=Dylan Hall;,citation_author=Carlton Duffett;,citation_author=Kudakwashe Dube;,citation_author=Thomas Gallagher;,citation_author=Scott McLachlan;,citation_publication_date=2018;,citation_cover_date=2018;,citation_year=2018;,citation_issue=3;,citation_doi=10.1093/jamia/ocx079;,citation_volume=25;,citation_journal_title=Journal of the American Medical Informatics Association;">
+<meta name="citation_reference" content="citation_title=FHIR overview, release 4;,citation_author=Health Level Seven International;,citation_publication_date=2019;,citation_cover_date=2019;,citation_year=2019;,citation_fulltext_html_url=https://hl7.org/fhir/R4/overview.html;">
+<meta name="citation_reference" content="citation_title=Apache spark: A unified engine for big data processing;,citation_author=Matei Zaharia;,citation_author=Reynold S. Xin;,citation_author=Patrick Wendell;,citation_author=Tathagata Das;,citation_author=Michael Armbrust;,citation_author=Ankur Dave;,citation_author=Xiangrui Meng;,citation_author=Josh Rosen;,citation_author=Shivaram Venkataraman;,citation_author=Michael J. Franklin;,citation_author=Ali Ghodsi;,citation_author=Joseph Gonzalez;,citation_author=Scott Shenker;,citation_author=Ion Stoica;,citation_publication_date=2016;,citation_cover_date=2016;,citation_year=2016;,citation_issue=11;,citation_doi=10.1145/2934664;,citation_volume=59;,citation_journal_title=Communications of the ACM;">
+<meta name="citation_reference" content="citation_title=Apache parquet overview;,citation_author=Apache Software Foundation;,citation_fulltext_html_url=https://parquet.apache.org/docs/overview/;">
+<meta name="citation_reference" content="citation_title=Negative binomial regression;,citation_author=Statsmodels Developers;,citation_fulltext_html_url=https://www.statsmodels.org/stable/generated/statsmodels.discrete.discrete_model.NegativeBinomial.html;">
+<meta name="citation_reference" content="citation_title=A practitioner’s guide to cluster-robust inference;,citation_author=A. Colin Cameron;,citation_author=Douglas L. Miller;,citation_publication_date=2015;,citation_cover_date=2015;,citation_year=2015;,citation_fulltext_html_url=https://escholarship.org/uc/item/1jq5d0pq;,citation_issue=2;,citation_volume=50;,citation_journal_title=Journal of Human Resources;">
+<meta name="citation_reference" content="citation_title=PySpark generalized linear regression;,citation_author=Apache Software Foundation;,citation_fulltext_html_url=https://spark.apache.org/docs/latest/api/python/reference/api/pyspark.ml.regression.GeneralizedLinearRegression.html;">
+<meta name="citation_reference" content="citation_title=ChatGPT;,citation_author=OpenAI;,citation_fulltext_html_url=https://chatgpt.com/;">
+<meta name="citation_reference" content="citation_title=Codex;,citation_author=OpenAI;,citation_fulltext_html_url=https://openai.com/index/introducing-codex/;">
+</head>
+
+<body class="quarto-light">
+
+<header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Making Sense of Differences in Medication Requests</h1>
+            <p class="subtitle lead">DSAN 6000 Final Project</p>
+          </div>
+
+    
+    <div class="quarto-title-meta-container">
+      <div class="quarto-title-meta-column-start">
+            <div class="quarto-title-meta-author">
+          <div class="quarto-title-meta-heading">Authors</div>
+          <div class="quarto-title-meta-heading">Affiliation</div>
+          
+                <div class="quarto-title-meta-contents">
+            <p class="author">Juncheng (Jeremy) Han <a href="mailto:jh2732@georgetown.edu" class="quarto-title-author-email"><i class="bi bi-envelope"></i></a> </p>
+          </div>
+                <div class="quarto-title-meta-contents">
+                    <p class="affiliation">
+                        Georgetown University
+                      </p>
+                  </div>
+                      <div class="quarto-title-meta-contents">
+            <p class="author">Tianyu Zhao <a href="mailto:tz297@georgetown.edu" class="quarto-title-author-email"><i class="bi bi-envelope"></i></a> </p>
+          </div>
+                <div class="quarto-title-meta-contents">
+                    <p class="affiliation">
+                        Georgetown University
+                      </p>
+                  </div>
+                    </div>
+        
+        <div class="quarto-title-meta">
+
+                      
+                <div>
+            <div class="quarto-title-meta-heading">Published</div>
+            <div class="quarto-title-meta-contents">
+              <p class="date">December 13, 2026</p>
+            </div>
+          </div>
+          
+                
+              </div>
+      </div>
+      <div class="quarto-title-meta-column-end quarto-other-formats-target">
+      <div class="quarto-alternate-formats"><div class="quarto-title-meta-heading">Other Formats</div><div class="quarto-title-meta-contents"><p><a href="index.pdf"><i class="bi bi-file-pdf"></i>PDF</a></p></div></div></div>
+    </div>
+
+    <div>
+      <div class="abstract">
+        <div class="block-title">Abstract</div>
+        <p>This project aims to help medication researchers and others studying medications gain insight into the reasons for differences in medication request patterns across healthcare visits. Using a synthetic dataset of FHIR-based healthcare records, we built a scalable data-processing pipeline on Apache Spark and AWS. Our pipeline processed up to 4.5 million replicated visits, with optimizations cutting runtime by 39.8%. Negative binomial regression helped us conclude that the difference between male and female patients decreased by 94% after adjustment, whereas 80% of the difference between check-ups and problem-related visits remained the same. One possible reason was medication renewals. We also created an interactive dashboard to visualize our results.</p>
+      </div>
+    </div>
+
+
+    <div class="quarto-other-links-text-target">
+    <div class="quarto-code-links"><div class="quarto-title-meta-heading">Code Links</div><div class="quarto-title-meta-contents"><span><a href="https://github.com/Jeremoth/DSAN6000_Final_project/" target="_blank"><i class="bi bi-github"></i>GitHub Repo</a></span></div></div></div>  </div>
+</header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#data-and-methods" id="toc-data-and-methods" class="nav-link" data-scroll-target="#data-and-methods"><span class="header-section-number">2</span> Data and Methods</a>
+  <ul class="collapse">
+  <li><a href="#data-source-and-exploratory-analysis" id="toc-data-source-and-exploratory-analysis" class="nav-link" data-scroll-target="#data-source-and-exploratory-analysis"><span class="header-section-number">2.1</span> Data Source and Exploratory Analysis</a></li>
+  <li><a href="#data-processing-pipeline" id="toc-data-processing-pipeline" class="nav-link" data-scroll-target="#data-processing-pipeline"><span class="header-section-number">2.2</span> Data Processing Pipeline</a></li>
+  <li><a href="#distributed-computing-and-experimental-design" id="toc-distributed-computing-and-experimental-design" class="nav-link" data-scroll-target="#distributed-computing-and-experimental-design"><span class="header-section-number">2.3</span> Distributed Computing and Experimental Design</a></li>
+  <li><a href="#pipeline-optimization" id="toc-pipeline-optimization" class="nav-link" data-scroll-target="#pipeline-optimization"><span class="header-section-number">2.4</span> Pipeline Optimization</a></li>
+  <li><a href="#statistical-modeling-and-validation" id="toc-statistical-modeling-and-validation" class="nav-link" data-scroll-target="#statistical-modeling-and-validation"><span class="header-section-number">2.5</span> Statistical Modeling and Validation</a></li>
+  <li><a href="#distributed-statistical-modeling" id="toc-distributed-statistical-modeling" class="nav-link" data-scroll-target="#distributed-statistical-modeling"><span class="header-section-number">2.6</span> Distributed Statistical Modeling</a></li>
+  </ul></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results"><span class="header-section-number">3</span> Results</a>
+  <ul class="collapse">
+  <li><a href="#distributed-computing-and-pipeline-performance" id="toc-distributed-computing-and-pipeline-performance" class="nav-link" data-scroll-target="#distributed-computing-and-pipeline-performance"><span class="header-section-number">3.1</span> Distributed Computing and Pipeline Performance</a></li>
+  <li><a href="#statistical-results-and-findings" id="toc-statistical-results-and-findings" class="nav-link" data-scroll-target="#statistical-results-and-findings"><span class="header-section-number">3.2</span> Statistical Results and Findings</a></li>
+  <li><a href="#dashboard-and-practical-application" id="toc-dashboard-and-practical-application" class="nav-link" data-scroll-target="#dashboard-and-practical-application"><span class="header-section-number">3.3</span> Dashboard and Practical Application</a></li>
+  </ul></li>
+  <li><a href="#future-work-next-steps" id="toc-future-work-next-steps" class="nav-link" data-scroll-target="#future-work-next-steps"><span class="header-section-number">4</span> Future Work / Next Steps</a></li>
+  <li><a href="#data-and-code-availability" id="toc-data-and-code-availability" class="nav-link" data-scroll-target="#data-and-code-availability"><span class="header-section-number">5</span> Data and Code Availability</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content quarto-banner-title-block" id="quarto-document-content">
+
+
+
+  
+
+
+<section id="introduction" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Introduction</h1>
+<p>As healthcare becomes more data-driven, the medication researchers will play an important part in enabling the doctors and the healthcare systems to understand prescribing patterns, patient needs, and use of medications. With the growing availability of electronic healthcare records, researchers have more opportunities to investigate these patterns. However, processing large volumes of healthcare data and identifying meaningful differences remain challenging.</p>
+<p>The goal of this research project is to provide support to medication researchers in the form of an analytical system that is scalable and able to explore the reasons behind the differences in the numbers of medications requested per healthcare visit. Comparing simple averages can be very misleading.</p>
+<p>We initially considered comparing healthcare providers, but after doing an exploratory data analysis, we realized there wasn’t enough patient coverage for each provider. Hence, we decided to compare healthcare visits instead.</p>
+<p>To address this problem, we developed a distributed data processing pipeline using Apache Spark and Amazon Web Services (AWS). The pipeline transforms raw FHIR healthcare records into structured analytical tables to support statistical modeling and an interactive dashboard.</p>
+<p>Our project focuses on two primary research questions:</p>
+<ol type="1">
+<li>How do medication-request patterns differ across healthcare visits after accounting for patient and encounter characteristics?</li>
+<li>How can a distributed data processing pipeline efficiently support this analysis as healthcare data volumes increase?</li>
+</ol>
+<p>By combining statistical analysis and distributed computing, this project seeks to develop a framework for the study of medicines that could be used in future health care research and decision-making.</p>
+</section>
+<section id="data-and-methods" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Data and Methods</h1>
+<section id="data-source-and-exploratory-analysis" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="data-source-and-exploratory-analysis"><span class="header-section-number">2.1</span> Data Source and Exploratory Analysis</h2>
+<p>We used the Synthetic FHIR Healthcare Records dataset provided in the DSAN 6000 course <span class="citation" data-cites="dsan6000-fhir walonoski2018">(<a href="#ref-dsan6000-fhir" role="doc-biblioref">Georgetown University DSAN 6000 2026</a>; <a href="#ref-walonoski2018" role="doc-biblioref">Walonoski et al. 2018</a>)</span>. The dataset consists of 22 newline-delimited JSON (NDJSON) files and occupies roughly 27.5 MB, while located in the publicly-accessible S3 bucket from Amazon at <code>s3://dsan6000-final/healthcare/FHIR/</code>.</p>
+<p>Our dataset consists of three FHIR resources: Patient, Encounter, and Medication Request <span class="citation" data-cites="hl7-fhir">(<a href="#ref-hl7-fhir" role="doc-biblioref">Health Level Seven International 2019</a>)</span>. Combined, these three resources have roughly 11 MB in size and include healthcare records for years between 1950 and 2022.</p>
+<div id="tbl-dataset" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dataset-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Summary of the original healthcare dataset.
+</figcaption>
+<div aria-describedby="tbl-dataset-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 40%">
+<col style="width: 30%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">FHIR Resource</th>
+<th>Number of Records</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Patient</td>
+<td>109</td>
+<td>Patient demographics</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Encounter</td>
+<td>4,513</td>
+<td>Healthcare visits</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MedicationRequest</td>
+<td>3,570</td>
+<td>Medication requests associated with visits</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Our unit of analysis is the single visit to healthcare service. Outcome variable <code>n_medreq</code> denotes the number of unique medication requests corresponding to each visit. All encounters that did not have any request for medications were kept within our sample dataset, rather than being omitted.</p>
+<p>During exploratory data analysis, we conducted several data integrity tests, including checks for duplicate IDs, missing patient and encounter references, and invalid visit dates. None of the aforementioned data issues was detected.</p>
+<p>Approximately 60% our observations had no medication requests. The mean count of requests per visit is about 0.79, whereas variance was estimated at 1.50. Thus, our count data were highly over-dispersed. Additionally, we saw that each individual patient made multiple visits, namely from 3 to 152 visits per patient.</p>
+<p>Despite the fact that our sample consisted of 144 healthcare providers, there were only three providers who provided services to 10 or more distinct patients. Therefore, our further analysis is focused on visit categories.</p>
+</section>
+<section id="data-processing-pipeline" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="data-processing-pipeline"><span class="header-section-number">2.2</span> Data Processing Pipeline</h2>
+<p>We developed an ETL pipeline in PySpark to transform the nested FHIR records to structured analytical tables <span class="citation" data-cites="zaharia2016">(<a href="#ref-zaharia2016" role="doc-biblioref">Zaharia et al. 2016</a>)</span>.</p>
+<p>In the extraction step, the pipeline loads Patient, Encounter, and MedicationRequest records from Amazon S3. In the transformation step, it extracts the needed fields from nested JSON structures and normalizes the patient and encounter IDs.</p>
+<p>Additionally, the medication requests are grouped by encounter ID, at the same time, we calculated the number of distinct request IDs. Then, to keep encounters without medication requests, we performed a left join between the encounter table and the medication-request counts. Null values in the request counts are filled with zero.</p>
+<p>Also, the resulting encounter table is joined with patient demographics to get the sex and age at the time of visit. Timestamps are handled in Coordinated Universal Time (UTC) to ensure consistency across computing environments.</p>
+<p>In the loading step, the resulting tables are saved as three Parquet tables:</p>
+<ul>
+<li><code>visits</code>: Encounter-level records with medication-request counts and patient characteristics.</li>
+<li><code>med_requests</code>: Individual medication-request records.</li>
+<li><code>by_type</code>: Aggregated statistics of medication requests by encounter class and type.</li>
+</ul>
+<p>Furthermore, we have used Parquet format due to its column-oriented storage system, which allows fast access to chosen columns <span class="citation" data-cites="apache-parquet">(<a href="#ref-apache-parquet" role="doc-biblioref">Apache Software Foundation n.d.a</a>)</span>. The tables are used as a starting point for our models and Streamlit application.</p>
+<p>Last, we compared the Spark-generated encounter table with the initial pandas table used in the exploratory analysis</p>
+</section>
+<section id="distributed-computing-and-experimental-design" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="distributed-computing-and-experimental-design"><span class="header-section-number">2.3</span> Distributed Computing and Experimental Design</h2>
+<p>For the distributed computing and experimental design, we first set the distributed processing pipeline to run on a stand-alone Apache Spark cluster on AWS Learner Lab. Also, the cluster was comprised of one master instance and three worker instances. In this case the original instance was responsible for orchestrating the distributed processing.</p>
+<div id="tbl-cluster" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-cluster-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Spark cluster configuration.
+</figcaption>
+<div aria-describedby="tbl-cluster-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Component</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">EC2 instance type</td>
+<td>t3.large</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Master instances</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Worker instances</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CPU per instance</td>
+<td>2 vCPUs</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Memory per instance</td>
+<td>8 GB</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Total worker cores</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Configured executor memory</td>
+<td>5 GB per executor</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Operating system</td>
+<td>Ubuntu 24.04</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Apache Spark</td>
+<td>4.3.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Java</td>
+<td>OpenJDK 21</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Storage</td>
+<td>Amazon S3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Since the initial dataset was quite small, we created a data replication script to evaluate the pipeline’s scalability. Hence, the data replicas are made by giving unique prefixes to patient ID, encounter ID, and medication request ID and their references. Thus, the relationships among patients, encounters, and medication requests will be preserved in the replicas of the dataset.</p>
+<div id="tbl-replication" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-replication-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Dataset sizes used for scalability experiments.
+</figcaption>
+<div aria-describedby="tbl-replication-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Replication Factor</th>
+<th style="text-align: right;">Encounters</th>
+<th style="text-align: right;">Medication Requests</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1x</td>
+<td style="text-align: right;">4,513</td>
+<td style="text-align: right;">3,570</td>
+</tr>
+<tr class="even">
+<td>10x</td>
+<td style="text-align: right;">45,130</td>
+<td style="text-align: right;">35,700</td>
+</tr>
+<tr class="odd">
+<td>100x</td>
+<td style="text-align: right;">451,300</td>
+<td style="text-align: right;">357,000</td>
+</tr>
+<tr class="even">
+<td>1,000x</td>
+<td style="text-align: right;">4,513,000</td>
+<td style="text-align: right;">3,570,000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>During the proccess, we found that. the largest replicated dataset achieved was approximately 11 GB, which exceeded the memory size of one EC2 worker. Therefore, we conducted two types of scalability experiments:</p>
+<ul>
+<li><strong>Data scaling:</strong> Increase the amount of data to use, keeping six executor cores available.</li>
+<li><strong>Strong scaling:</strong> Use the largest data set and change the number of available executor cores to two, four, and six.</li>
+</ul>
+<p>The performance metrics included processing time, throughput, shuffle volume, and total input data read across Spark stages. The replicated data sets were used only for computing performance tests. All statistical results were obtained using the original data set.</p>
+</section>
+<section id="pipeline-optimization" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="pipeline-optimization"><span class="header-section-number">2.4</span> Pipeline Optimization</h2>
+<p>So we found that the initial Spark pipeline repeatedly read and parsed the original JSON files during different processing operations. This introduced additional storage I/O and computational overhead. In order to resolve this issue, and improve performance, we applied three major performance optimization techniques:</p>
+<ol type="1">
+<li>We used explicit schemas for the FHIR resources in order to eliminate the need for additional data scans during automatic schema inference.</li>
+<li>We stored the flattened Patient, Encounter, and MedicationRequest tables using Spark’s <code>MEMORY_AND_DISK</code> storage level. In this case, any further processing steps could reuse precomputed data rather than parsing the initial JSON files again.</li>
+<li>We reduced the unnecessary recomputation by obtaining row counts from cached tables or previously written Parquet outputs.</li>
+</ol>
+<p>As the results, we see that the performance-optimized pipeline contained the same data processing workflow as the initial one. Also, we measured its performance on the same replicated datasets and ensured that the generated analytical tables were the same as in the previous case.</p>
+</section>
+<section id="statistical-modeling-and-validation" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="statistical-modeling-and-validation"><span class="header-section-number">2.5</span> Statistical Modeling and Validation</h2>
+<p>For statistical modeling and validation, we categorized each visit into eight main visit types after data processing, including check-up, chronic follow-up, problem or symptom, inpatient, emergency, well child, pre- or postnatal, and procedure or vaccination. We also excluded 19 visits coded as others, leaving 4494 visits from 109 patients in the modeling dataset.</p>
+<p>The explanatory variables included visit category, patient sex, age group, and visit era. So due to over-dispersion, Poisson regression was compared to negative binomial regression <span class="citation" data-cites="statsmodels-nb">(<a href="#ref-statsmodels-nb" role="doc-biblioref">Statsmodels Developers n.d.</a>)</span>. The following models were specified:</p>
+<ol type="1">
+<li>Full Poisson regression.</li>
+<li>Negative binomial regression using visit category only.</li>
+<li>Full negative binomial regression incorporating visit category, age group, sex, and visit era.</li>
+</ol>
+<p>Based on the Akaike Information Criterion (AIC), Bayesian Information Criterion (BIC), and dispersion diagnostics. we selected the most appropriate regression model. Because there were multiple encounters per patient, we used patient-clustered standard errors to account for dependence within the same patient <span class="citation" data-cites="cameron2015">(<a href="#ref-cameron2015" role="doc-biblioref">Cameron and Miller 2015</a>)</span>.</p>
+<p>In order to compare mean medication-request levels for each group, we computed both unadjusted and adjusted means. First, we obtained adjusted means using the method of g-computation, where the comparison group remains the same across all observations but accounts for the observed covariates. Also, the predictions obtained are then averaged over the data set.</p>
+<p>Moreover, we constructed 95% confidence intervals using 500 patient-level bootstrap replicates, in order to maintain the clustering effect within each sample. Additionally, we analyzed medication renewals. A medication request was classified as a renewal if the same medication had been requested for the patient in an earlier encounter. A patient fixed-effects Poisson model was used to investigate visit-category contrasts for individual patients.</p>
+<p>Finally, model validation was carried out by analyzing only ambulatory visits and using a patient-level holdout experiment. About 80% of the patients were chosen for model training, while 20% for the testing purposes.</p>
+</section>
+<section id="distributed-statistical-modeling" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="distributed-statistical-modeling"><span class="header-section-number">2.6</span> Distributed Statistical Modeling</h2>
+<p>To assess whether the same statistical analysis can be done on large datasets, we built a distributed Poisson generalized linear model using Spark MLlib.</p>
+<p>The distributed model is using the same dependent and independent variables as in the case of the Statsmodels Poisson regression. We also assessed both datasets, and we compared the estimated rate ratios and adjusted mean values to Statsmodels.</p>
+<p>Because Spark MLlib does not include a negative binomial regression family <span class="citation" data-cites="spark-mllib">(<a href="#ref-spark-mllib" role="doc-biblioref">Apache Software Foundation n.d.b</a>)</span>, the negative binomial model, patient cluster inference, and bootstrap confidence intervals had to be created separately in Statsmodels.</p>
+</section>
+</section>
+<section id="results" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Results</h1>
+<section id="distributed-computing-and-pipeline-performance" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="distributed-computing-and-pipeline-performance"><span class="header-section-number">3.1</span> Distributed Computing and Pipeline Performance</h2>
+<p>In order to test the scalability of our distributed pipeline, we first increased the dataset size while keeping the number of available executor cores at six.</p>
+<div id="tbl-scaling-results" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-scaling-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Initial Spark pipeline performance across different dataset sizes.
+</figcaption>
+<div aria-describedby="tbl-scaling-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Replication Factor</th>
+<th style="text-align: right;">Processing Time (s)</th>
+<th style="text-align: right;">Throughput (visits/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1x</td>
+<td style="text-align: right;">69.83</td>
+<td style="text-align: right;">64.6</td>
+</tr>
+<tr class="even">
+<td>10x</td>
+<td style="text-align: right;">54.56</td>
+<td style="text-align: right;">827.2</td>
+</tr>
+<tr class="odd">
+<td>100x</td>
+<td style="text-align: right;">86.70</td>
+<td style="text-align: right;">5,205.3</td>
+</tr>
+<tr class="even">
+<td>1,000x</td>
+<td style="text-align: right;">265.92</td>
+<td style="text-align: right;">16,971.3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Based on the table above, although we increased the dataset size by a factor of 1,000, processing time increased by only about 3.8 times. We also noted that the fixed processing cost was a significant fraction of the overall time for small datasets.</p>
+<div id="fig-scaling" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/scaling.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Data scaling and strong scaling performance of the initial Spark pipeline."><img src="figures/scaling.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Data scaling and strong scaling performance of the initial Spark pipeline.
+</figcaption>
+</figure>
+</div>
+<p>Once we applied the optimizations mentioned in the earlier section, we tested the performance of our optimized pipeline.</p>
+<div id="tbl-optimization-results" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-optimization-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Processing time before and after optimization using the updated pipeline.
+</figcaption>
+<div aria-describedby="tbl-optimization-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Replication Factor</th>
+<th style="text-align: right;">Baseline (s)</th>
+<th style="text-align: right;">Optimized (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1x</td>
+<td style="text-align: right;">53.74</td>
+<td style="text-align: right;">52.49</td>
+</tr>
+<tr class="even">
+<td>10x</td>
+<td style="text-align: right;">61.38</td>
+<td style="text-align: right;">59.16</td>
+</tr>
+<tr class="odd">
+<td>100x</td>
+<td style="text-align: right;">92.77</td>
+<td style="text-align: right;">72.80</td>
+</tr>
+<tr class="even">
+<td>1,000x</td>
+<td style="text-align: right;">308.99</td>
+<td style="text-align: right;">185.92</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>As demonstrated in the table above, the optimization had little effect on smaller datasets. In contrast, for the largest dataset, the time taken decreased from 308.99 seconds to 185.92 seconds, showing a speedup of approximately 1.66 times and a 39.8% reduction in runtime.</p>
+<div id="fig-optimization" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-optimization-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/optimized.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Spark pipeline performance before and after optimization."><img src="figures/optimized.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-optimization-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Spark pipeline performance before and after optimization.
+</figcaption>
+</figure>
+</div>
+<p>Based on our recorded Spark performance metrics, we see that the total size of input data that was read through Spark stages decreased from approximately 50.7 GB to 13.3 GB, whereas the shuffle volume remained approximately 1.4 GB. This implies that the optimization helped in improving performance mainly by avoiding repeated reads and JSON parsing of the data.</p>
+<p>To analyze the performance of the optimized code, we varied the number of executor cores available while keeping the largest dataset.</p>
+<div id="tbl-strong-scaling" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-strong-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6: Strong scaling performance of the optimized pipeline.
+</figcaption>
+<div aria-describedby="tbl-strong-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Executor Cores</th>
+<th style="text-align: right;">Processing Time (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2</td>
+<td style="text-align: right;">264.91</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td style="text-align: right;">202.69</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td style="text-align: right;">185.92</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Increasing the number of cores from 2 to 6 yielded an approximate 1.42 times speedup. We also found that performance improvement was not linearly dependent on computing resources.</p>
+<p>We next investigated the scalability of statistical modeling with Spark MLlib.</p>
+<div id="tbl-mllib-results" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mllib-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7: Distributed Poisson regression performance using Spark MLlib.
+</figcaption>
+<div aria-describedby="tbl-mllib-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Replication Factor</th>
+<th style="text-align: right;">Modeling Records</th>
+<th style="text-align: right;">Total Runtime (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1x</td>
+<td style="text-align: right;">4,494</td>
+<td style="text-align: right;">48.78</td>
+</tr>
+<tr class="even">
+<td>10x</td>
+<td style="text-align: right;">44,940</td>
+<td style="text-align: right;">51.35</td>
+</tr>
+<tr class="odd">
+<td>100x</td>
+<td style="text-align: right;">449,400</td>
+<td style="text-align: right;">60.77</td>
+</tr>
+<tr class="even">
+<td>1,000x</td>
+<td style="text-align: right;">4,494,000</td>
+<td style="text-align: right;">101.13</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>From the table above. while the number of modeling records scaled up by a factor of 1,000, the overall running time increased by only about 2.1 times. The distributed Poisson model produced similar rate ratios and adjusted means to the Statsmodels Poisson model.</p>
+<p>To sum up, we confirmed that our optimized workflow generated the same analytical tables as the baseline approach. Our results indicate that our system is scalable for data preparation and statistical modeling.</p>
+</section>
+<section id="statistical-results-and-findings" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="statistical-results-and-findings"><span class="header-section-number">3.2</span> Statistical Results and Findings</h2>
+<p>Using the evaluation criteria outlined in the previous section, the full negative binomial regression model was found to have the lowest AIC and BIC of all three models.</p>
+<div id="tbl-model-comparison" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-model-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8: Comparison of statistical models.
+</figcaption>
+<div aria-describedby="tbl-model-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">AIC</th>
+<th style="text-align: right;">BIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Full Poisson</td>
+<td style="text-align: right;">9,834.67</td>
+<td style="text-align: right;">9,937.24</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Negative binomial (visit category only)</td>
+<td style="text-align: right;">9,811.56</td>
+<td style="text-align: right;">9,869.26</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Full negative binomial</td>
+<td style="text-align: right;">9,636.56</td>
+<td style="text-align: right;">9,745.54</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>In addition, the full Poisson model had a Pearson dispersion value close to 1.51, indicating overdispersion. Hence, the full negative binomial model was chosen for the main analysis. Upon controlling for patient and encounter characteristics, three important observations emerged about request behaviors.</p>
+<p><strong>Finding 1: The difference between male and female patients nearly disappeared after adjustment.</strong></p>
+<p>We see that for male patients, before adjustment, made an average of 1.019 medication requests per visit while females made 0.640 requests per visit. However, after adjustment for visit category, age group, and visit era, the averages became 0.808 and 0.785, respectively.</p>
+<p>The difference reduced from 0.379 to 0.023 medication requests per visit, which is an approximate 94% reduction. The 95% confidence interval after adjustment also included zero.</p>
+<p><strong>Finding 2: Differences across time periods were partially explained by patient and encounter characteristics.</strong></p>
+<p>When we tried to compare encounters from 2001-2010 with encounters from 2016-2020, there was an initial difference of 0.636 medication requests per encounter. Adjustment reduced this difference to 0.364.</p>
+<div id="fig-sex-era" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sex-era-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/sex_era_raw_vs_adjusted.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: Raw and adjusted medication-request averages by sex and visit era."><img src="figures/sex_era_raw_vs_adjusted.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sex-era-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Raw and adjusted medication-request averages by sex and visit era.
+</figcaption>
+</figure>
+</div>
+<p>As we see from the figure above, approximately 43% of the original difference was removed after adjusting for patient and encounter characteristics. The remaining 57% was not explained by those adjustments.</p>
+<p><strong>Finding 3: Differences between visit categories remained substantial after adjustment.</strong></p>
+<p>Check-up visits averaged 1.429 medication requests per visit, while problem or symptom visits averaged 0.513. After adjustment, the values were 1.287 and 0.551, respectively.</p>
+<p>About 80 percent of the original difference remained after adjusting for patient characteristics and visit era. This indicates that visit type is significantly associated with the number of medication requests.</p>
+<div id="fig-category" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-category-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/category_raw_vs_adjusted.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Raw and adjusted medication-request averages across visit categories."><img src="figures/category_raw_vs_adjusted.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-category-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Raw and adjusted medication-request averages across visit categories.
+</figcaption>
+</figure>
+</div>
+<p>The following table summarizes the three major comparisons.</p>
+<div id="tbl-adjusted-results" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-adjusted-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9: Differences in medication requests per visit before and after adjustment.
+</figcaption>
+<div aria-describedby="tbl-adjusted-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 15%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Comparison</th>
+<th style="text-align: right;">Raw Difference</th>
+<th style="text-align: right;">Adjusted Difference</th>
+<th>Adjusted 95% CI</th>
+<th style="text-align: right;">Gap Remaining</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Male vs.&nbsp;Female</td>
+<td style="text-align: right;">0.379</td>
+<td style="text-align: right;">0.023</td>
+<td>(-0.257, 0.327)</td>
+<td style="text-align: right;">6.0%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2001–2010 vs.&nbsp;2016–2020</td>
+<td style="text-align: right;">0.636</td>
+<td style="text-align: right;">0.364</td>
+<td>(0.180, 0.561)</td>
+<td style="text-align: right;">57.3%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Check-up vs.&nbsp;Problem/Symptom</td>
+<td style="text-align: right;">0.916</td>
+<td style="text-align: right;">0.737</td>
+<td>(0.494, 0.973)</td>
+<td style="text-align: right;">80.4%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>In order to further investigate the reasons behind check-up visits leading to more medication requests, we performed another analysis on medication renewals.</p>
+<p>Approximately 86% of all medication requests in the original data set were renewals. However, this rate differed greatly among different visit types.</p>
+<div id="tbl-renewal-results" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-renewal-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10: Percentage of medication requests classified as renewals across selected visit categories.
+</figcaption>
+<div aria-describedby="tbl-renewal-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Visit Category</th>
+<th style="text-align: right;">Renewal Percentage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Check-up</td>
+<td style="text-align: right;">96.8%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Problem/Symptom</td>
+<td style="text-align: right;">39.3%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Emergency</td>
+<td style="text-align: right;">17.9%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="fig-renewals" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-renewals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="figures/renewal_by_category.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5: Comparison of renewed and newly observed medication requests across visit categories."><img src="figures/renewal_by_category.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-renewals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Comparison of renewed and newly observed medication requests across visit categories.
+</figcaption>
+</figure>
+</div>
+<p>Visits leading to more medication orders were mostly due to renewals rather than new medication orders. The fixed-effects Poisson regression for the patient yielded a rate ratio of 0.463 with a 95% confidence interval of 0.359-0.599, implying that visits for problems or symptoms had about 54% fewer medication orders than check-ups.</p>
+<p>The ambulatory-only model produced similar findings regarding differences across sex and time periods. In the holdout experiment that involved 21 unseen patients and 800 visits, the observed and predicted average numbers of medication orders were 0.680 and 0.616 per visit, respectively. However, predictions were less accurate for smaller visit categories.</p>
+<p>These findings show the importance of accounting for patient and visit characteristics. Because the dataset is artificial, the findings illustrate the power of our analytical approach rather than real-world prescription practices.</p>
+</section>
+<section id="dashboard-and-practical-application" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="dashboard-and-practical-application"><span class="header-section-number">3.3</span> Dashboard and Practical Application</h2>
+<p>To help medication researchers use our results easily, we created an interactive dashboard with Streamlit. This dashboard links the Parquet outputs from our Spark pipeline with our regression model statistics.</p>
+<p>There are five key features of the dashboard:</p>
+<ul>
+<li><strong>Overview:</strong> Shows the distribution of medication requests and trends over time.</li>
+<li><strong>Raw vs.&nbsp;Adjusted:</strong> Shows the average medication request numbers before and after the statistical adjustment.</li>
+<li><strong>Who is in Each Group:</strong> Shows the characteristics of different groups of patients.</li>
+<li><strong>Explore Visits:</strong> Researchers can filter encounters based on the category of visit, sex, age group, and visit era.</li>
+<li><strong>Model Checks:</strong> Shows the comparisons between models, rate ratios, and model validation.</li>
+</ul>
+<p>Researchers no longer need to process large amounts of data or run separate statistical analyses; instead, they can use pre-computed results in one place.</p>
+<p>Further development and validation of this system using actual health care records could help medication researchers understand prescribing patterns and investigate differences between healthcare visits.</p>
+</section>
+</section>
+<section id="future-work-next-steps" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Future Work / Next Steps</h1>
+<p>Despite the fact that our system proved scalable and powerful for analysis, the current project has certain limitations. First of all, our initial dataset contained only synthetic health records of 109 patients. Although data replication helped assess computational performance, it did not add diversity to the initial patient set.</p>
+<p>There are at least three possible directions for future research:</p>
+<ol type="1">
+<li><p><strong>Real-world healthcare data:</strong> Application of the pipeline to real-world healthcare data and the determination of similarities between existing medication request patterns and clinical reality.</p></li>
+<li><p><strong>Pipeline automation:</strong> Integrate the automated scheduling process into our solution and incrementally load data to keep analytical tables, statistical models, and the dashboard up to date.</p></li>
+<li><p><strong>Extended statistical analysis:</strong> Additional statistical analysis using additional patient attributes, illnesses, and medications.</p></li>
+</ol>
+<p>Overall, our project combines distributed computing and statistical modeling to build a scalable analytics system. If developed further, this system can help researchers to work with healthcare data and get valuable information for healthcare professionals.</p>
+</section>
+<section id="data-and-code-availability" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Data and Code Availability</h1>
+<p>The dataset used in this project is publicly available through the Synthetic FHIR Healthcare Records dataset provided by the DSAN 6000 course <span class="citation" data-cites="dsan6000-fhir">(<a href="#ref-dsan6000-fhir" role="doc-biblioref">Georgetown University DSAN 6000 2026</a>)</span>. The original FHIR records can be accessed through Amazon S3 at <code>s3://dsan6000-final/healthcare/FHIR/</code>.</p>
+<p>All source code, statistical results, performance benchmarks, and visualization scripts are maintained in our <a href="https://github.com/Jeremoth/DSAN6000_Final_project">GitHub repository</a>.</p>
+<p>The repository includes the following components:</p>
+<ul>
+<li><code>eda/</code>: Data extraction and exploratory data analysis.</li>
+<li><code>spark/</code>: Distributed data processing, replication, optimization, and performance evaluation.</li>
+<li><code>analysis/</code>: Statistical modeling, validation, and visualization.</li>
+<li><code>app/</code>: Interactive Streamlit dashboard.</li>
+<li><code>report/</code>: Final Quarto manuscript.</li>
+</ul>
+<p>Instructions for reproducing the analysis and running the pipeline are provided in the repository’s README file. The repository is currently private, and access is available to authorized collaborators.</p>
+<p>ChatGPT and Codex were used throughout the project to assist with code debugging, technical troubleshooting, report organization, wording refinement, and formatting <span class="citation" data-cites="openai-chatgpt openai-codex">(<a href="#ref-openai-chatgpt" role="doc-biblioref">OpenAI n.d.a</a>, <a href="#ref-openai-codex" role="doc-biblioref">n.d.b</a>)</span>. The authors take responsibility for the final implementation, analysis, and interpretation of the results.</p>
+</section>
+<section id="references" class="level1 unnumbered">
+<h1 class="unnumbered">References</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-apache-parquet" class="csl-entry" role="listitem">
+Apache Software Foundation. n.d.a. <span>“Apache Parquet Overview.”</span> Accessed December 13, 2026. <a href="https://parquet.apache.org/docs/overview/">https://parquet.apache.org/docs/overview/</a>.
+</div>
+<div id="ref-spark-mllib" class="csl-entry" role="listitem">
+———. n.d.b. <span>“PySpark Generalized Linear Regression.”</span> Accessed December 13, 2026. <a href="https://spark.apache.org/docs/latest/api/python/reference/api/pyspark.ml.regression.GeneralizedLinearRegression.html">https://spark.apache.org/docs/latest/api/python/reference/api/pyspark.ml.regression.GeneralizedLinearRegression.html</a>.
+</div>
+<div id="ref-cameron2015" class="csl-entry" role="listitem">
+Cameron, A. Colin, and Douglas L. Miller. 2015. <span>“A Practitioner’s Guide to Cluster-Robust Inference.”</span> <em>Journal of Human Resources</em> 50 (2): 317–72. <a href="https://escholarship.org/uc/item/1jq5d0pq">https://escholarship.org/uc/item/1jq5d0pq</a>.
+</div>
+<div id="ref-dsan6000-fhir" class="csl-entry" role="listitem">
+Georgetown University DSAN 6000. 2026. <span>“Synthetic FHIR Healthcare Records.”</span> 2026. <a href="https://jjacobs.me/dsan6000/final-project/healthcare/index.html">https://jjacobs.me/dsan6000/final-project/healthcare/index.html</a>.
+</div>
+<div id="ref-hl7-fhir" class="csl-entry" role="listitem">
+Health Level Seven International. 2019. <span>“<span>FHIR</span> Overview, Release 4.”</span> 2019. <a href="https://hl7.org/fhir/R4/overview.html">https://hl7.org/fhir/R4/overview.html</a>.
+</div>
+<div id="ref-openai-chatgpt" class="csl-entry" role="listitem">
+OpenAI. n.d.a. <span>“ChatGPT.”</span> Accessed December 13, 2026. <a href="https://chatgpt.com/">https://chatgpt.com/</a>.
+</div>
+<div id="ref-openai-codex" class="csl-entry" role="listitem">
+———. n.d.b. <span>“Codex.”</span> Accessed December 13, 2026. <a href="https://openai.com/index/introducing-codex/">https://openai.com/index/introducing-codex/</a>.
+</div>
+<div id="ref-statsmodels-nb" class="csl-entry" role="listitem">
+Statsmodels Developers. n.d. <span>“Negative Binomial Regression.”</span> Accessed December 13, 2026. <a href="https://www.statsmodels.org/stable/generated/statsmodels.discrete.discrete_model.NegativeBinomial.html">https://www.statsmodels.org/stable/generated/statsmodels.discrete.discrete_model.NegativeBinomial.html</a>.
+</div>
+<div id="ref-walonoski2018" class="csl-entry" role="listitem">
+Walonoski, Jason, Mark Kramer, Joseph Nichols, Andre Quina, Chris Moesel, Dylan Hall, Carlton Duffett, Kudakwashe Dube, Thomas Gallagher, and Scott McLachlan. 2018. <span>“Synthea: An Approach, Method, and Software Mechanism for Generating Synthetic Patients and the Synthetic Electronic Health Care Record.”</span> <em>Journal of the American Medical Informatics Association</em> 25 (3): 230–38. <a href="https://doi.org/10.1093/jamia/ocx079">https://doi.org/10.1093/jamia/ocx079</a>.
+</div>
+<div id="ref-zaharia2016" class="csl-entry" role="listitem">
+Zaharia, Matei, Reynold S. Xin, Patrick Wendell, Tathagata Das, Michael Armbrust, Ankur Dave, Xiangrui Meng, et al. 2016. <span>“Apache Spark: A Unified Engine for Big Data Processing.”</span> <em>Communications of the ACM</em> 59 (11): 56–65. <a href="https://doi.org/10.1145/2934664">https://doi.org/10.1145/2934664</a>.
+</div>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
