@@ -294,10 +294,22 @@ Researchers no longer need to process large amounts of data or run separate stat
 
 Further development and validation of this system using actual health care records could help medication researchers understand prescribing patterns and investigate differences between healthcare visits.
 
-
 # Future Work / Next Steps
 
-[Discuss Synthea simulation, 109 unique patients, limited provider coverage, unmeasured confounders, observational noncausal interpretation, benchmark replication limits and the lack of automated orchestration. Propose real FHIR validation, larger diverse patient samples, incremental processing, scheduled updates, and monitoring. Finish with a concise takeaway.]
+Despite the fact that our system proved scalable and powerful for analysis, the current project has certain limitations. First of all, our initial dataset contained only synthetic health records of 109 patients. Although data replication helped assess computational performance, it did not add diversity to the initial patient set.
+
+There are at least three possible directions for future research:
+
+1. **Real-world healthcare data:** Application of the pipeline to real-world healthcare data and the determination of similarities between existing medication request patterns and clinical reality.
+
+2. **Pipeline automation:** Integrate the automated scheduling process into our solution and incrementally load data to keep analytical tables, statistical models, and the dashboard up to date.
+
+3. **Extended statistical analysis:**  Additional statistical analysis using additional patient attributes, illnesses, and medications.
+
+Overall, our project combines distributed computing and statistical modeling to build a scalable analytics system. If developed further, this system can help researchers to work with healthcare data and get valuable information for healthcare professionals.
+
+
+
 
 # Data and Code Availability
 

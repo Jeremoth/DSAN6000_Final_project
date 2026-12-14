@@ -235,7 +235,7 @@ Table&nbsp;1: Summary of the original healthcare dataset.
 </figure>
 </div>
 <p>Our unit of analysis is the single visit to healthcare service. Outcome variable <code>n_medreq</code> denotes the number of unique medication requests corresponding to each visit. All encounters that did not have any request for medications were kept within our sample dataset, rather than being omitted.</p>
-<p>During exploratory data analysis, we conducted several data integrity tests, including checks on duplicates and missing values in IDs and dates. None of the aforementioned data issues was detected.</p>
+<p>During exploratory data analysis, we conducted several data integrity tests, including checks for duplicate IDs, missing patient and encounter references, and invalid visit dates. None of the aforementioned data issues was detected.</p>
 <p>Approximately 60% our observations had no medication requests. The mean count of requests per visit is about 0.79, whereas variance was estimated at 1.50. Thus, our count data were highly over-dispersed. Additionally, we saw that each individual patient made multiple visits, namely from 3 to 152 visits per patient.</p>
 <p>Despite the fact that our sample consisted of 144 healthcare providers, there were only three providers who provided services to 10 or more distinct patients. Therefore, our further analysis is focused on visit categories.</p>
 </section>
@@ -389,7 +389,7 @@ Table&nbsp;3: Dataset sizes used for scalability experiments.
 </ol>
 <p>Based on the Akaike Information Criterion (AIC), Bayesian Information Criterion (BIC), and dispersion diagnostics. we selected the most appropriate regression model. Because there were multiple encounters per patient, we used patient-clustered standard errors to account for dependence within the same patient.</p>
 <p>In order to compare mean medication-request levels for each group, we computed both unadjusted and adjusted means. First, we obtained adjusted means using the method of g-computation, where the comparison group remains the same across all observations but accounts for the observed covariates. Also, the predictions obtained are then averaged over the data set.</p>
-<p>Moreover, we constructed 95% confidence intervals using 500 patient-level bootstrap replicates, in order to maintain the clustering effect within each sample. Additionally, we analyzed medication renewals. A medication request was defined as a renewal of a drug previously prescribed to the patient in earlier encounters. A patient fixed-effects Poisson model was used to investigate visit-category contrasts for individual patients.</p>
+<p>Moreover, we constructed 95% confidence intervals using 500 patient-level bootstrap replicates, in order to maintain the clustering effect within each sample. Additionally, we analyzed medication renewals. A medication request was classified as a renewal if the same medication had been requested for the patient in an earlier encounter. A patient fixed-effects Poisson model was used to investigate visit-category contrasts for individual patients.</p>
 <p>Finally, model validation was carried out by analyzing only ambulatory visits and using a patient-level holdout experiment. About 80% of the patients were chosen for model training, while 20% for the testing purposes.</p>
 </section>
 <section id="distributed-statistical-modeling" class="level2" data-number="2.6">
@@ -507,7 +507,7 @@ Figure&nbsp;2: Spark pipeline performance before and after optimization.
 </figcaption>
 </figure>
 </div>
-<p>As shown from the figures above, we see that the total size of input data that was read through Spark stages decreased from approximately 50.7 GB to 13.3 GB, whereas the size of shuffle data remained approximately 1.4 GB. This implies that the optimization helped in improving performance mainly by avoiding repeated reads and JSON parsing of the data.</p>
+<p>As shown from the figures above, we see that the total size of input data that was read through Spark stages decreased from approximately 50.7 GB to 13.3 GB, whereas the shuffle volume remained approximately 1.4 GB. This implies that the optimization helped in improving performance mainly by avoiding repeated reads and JSON parsing of the data.</p>
 <p>To analyze the performance of the optimized code, we varied the number of executor cores available while keeping the largest dataset.</p>
 <div id="tbl-strong-scaling" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -628,7 +628,7 @@ Table&nbsp;8: Comparison of statistical models.
 <p>We see that for male patients, before adjustment, made an average of 1.019 medication requests per visit while females made 0.640 requests per visit. However, after adjustment for visit category, age group, and visit era, the averages became 0.808 and 0.785, respectively.</p>
 <p>The difference reduced from 0.379 to 0.023 medication requests per visit, which is an approximate 94% reduction. The 95% confidence interval after adjustment also included zero.</p>
 <p><strong>Finding 2: Differences across time periods were partially explained by patient and encounter characteristics.</strong></p>
-<p>When we tried to compare encounters from 2001-2010 with encounters from 2016-2020, there was an initial difference of 0.636 medication requests per encounter. Adjustment reduced this difference by 0.364.</p>
+<p>When we tried to compare encounters from 2001-2010 with encounters from 2016-2020, there was an initial difference of 0.636 medication requests per encounter. Adjustment reduced this difference to 0.364.</p>
 <div id="fig-sex-era" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-sex-era-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -639,7 +639,7 @@ Figure&nbsp;3: Raw and adjusted medication-request averages by sex and visit era
 </figcaption>
 </figure>
 </div>
-<p>These results suggest that about 57% of the initial difference remained after adjustment due to differences in patient characteristics and visit types.</p>
+<p>As we see from the figure above, approximately 43% of the original difference was removed after adjusting for patient and encounter characteristics. The remaining 57% was not explained by those adjustments.</p>
 <p><strong>Finding 3: Differences between visit categories remained substantial after adjustment.</strong></p>
 <p>Check-up visits averaged 1.429 medication requests per visit, while problem or symptom visits averaged 0.513. After adjustment, the values were 1.287 and 0.551, respectively.</p>
 <p>About 80 percent of the original difference remained after adjusting for patient characteristics and visit era. This indicates that visit type is significantly associated with the number of medication requests.</p>
@@ -748,7 +748,7 @@ Figure&nbsp;5: Comparison of renewed and newly observed medication requests acro
 </figure>
 </div>
 <p>Visits leading to more medication orders were mostly due to renewals rather than new medication orders. The fixed-effects Poisson regression for the patient yielded a rate ratio of 0.463 with a 95% confidence interval of 0.359-0.599, implying that visits for problems or symptoms had about 54% fewer medication orders than check-ups.</p>
-<p>The ambulatory-only model further confirmed our key findings. In the holdout experiment that involved 21 unseen patients and 800 visits, the observed and predicted average numbers of medication orders were 0.680 and 0.616 per visit, respectively. However, predictions were less accurate for smaller visit categories.</p>
+<p>The ambulatory-only model produced similar findings regarding differences across sex and time periods. In the holdout experiment that involved 21 unseen patients and 800 visits, the observed and predicted average numbers of medication orders were 0.680 and 0.616 per visit, respectively. However, predictions were less accurate for smaller visit categories.</p>
 <p>These findings show the importance of accounting for patient and visit characteristics. Because the dataset is artificial, the findings illustrate the power of our analytical approach rather than real-world prescription practices.</p>
 </section>
 <section id="dashboard-and-practical-application" class="level2" data-number="3.3">
@@ -768,7 +768,14 @@ Figure&nbsp;5: Comparison of renewed and newly observed medication requests acro
 </section>
 <section id="future-work-next-steps" class="level1" data-number="4">
 <h1 data-number="4"><span class="header-section-number">4</span> Future Work / Next Steps</h1>
-<p>[Discuss Synthea simulation, 109 unique patients, limited provider coverage, unmeasured confounders, observational noncausal interpretation, benchmark replication limits and the lack of automated orchestration. Propose real FHIR validation, larger diverse patient samples, incremental processing, scheduled updates, and monitoring. Finish with a concise takeaway.]</p>
+<p>Despite the fact that our system proved scalable and powerful for analysis, the current project has certain limitations. First of all, our initial dataset contained only synthetic health records of 109 patients. Although data replication helped assess computational performance, it did not add diversity to the initial patient set.</p>
+<p>There are at least three possible directions for future research:</p>
+<ol type="1">
+<li><p><strong>Real-world healthcare data:</strong> Application of the pipeline to real-world healthcare data and the determination of similarities between existing medication request patterns and clinical reality.</p></li>
+<li><p><strong>Pipeline automation:</strong> Integrate the automated scheduling process into our solution and incrementally load data to keep analytical tables, statistical models, and the dashboard up to date.</p></li>
+<li><p><strong>Extended statistical analysis:</strong> Additional statistical analysis using additional patient attributes, illnesses, and medications.</p></li>
+</ol>
+<p>Overall, our project combines distributed computing and statistical modeling to build a scalable analytics system. If developed further, this system can help researchers to work with healthcare data and get valuable information for healthcare professionals.</p>
 </section>
 <section id="data-and-code-availability" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> Data and Code Availability</h1>
