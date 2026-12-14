@@ -779,7 +779,17 @@ Figure&nbsp;5: Comparison of renewed and newly observed medication requests acro
 </section>
 <section id="data-and-code-availability" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> Data and Code Availability</h1>
-<p>[Provide the public dataset location and approved repository links. Explain that the original project repository is private unless access is granted; never claim it is public. Include reproducibility commands or instructions and cite the committed aggregate outputs. Confirm what may be publicly shared before publishing.]</p>
+<p>The dataset used in this project is publicly available through the Synthetic FHIR Healthcare Records dataset provided by the DSAN 6000 course <span class="citation" data-cites="dsan6000-fhir">(<a href="#ref-dsan6000-fhir" role="doc-biblioref">Georgetown University DSAN 6000 2026</a>)</span>. The original FHIR records can be accessed through Amazon S3 at <code>s3://dsan6000-final/healthcare/FHIR/</code>.</p>
+<p>All source code, statistical results, performance benchmarks, and visualization scripts are maintained in our <a href="https://github.com/Jeremoth/DSAN6000_Final_project">GitHub repository</a>.</p>
+<p>The repository includes the following components:</p>
+<ul>
+<li><code>eda/</code>: Data extraction and exploratory data analysis.</li>
+<li><code>spark/</code>: Distributed data processing, replication, optimization, and performance evaluation.</li>
+<li><code>analysis/</code>: Statistical modeling, validation, and visualization.</li>
+<li><code>app/</code>: Interactive Streamlit dashboard.</li>
+<li><code>report/</code>: Final Quarto manuscript.</li>
+</ul>
+<p>Instructions for reproducing the analysis and running the pipeline are provided in the repository’s README file. The repository is currently private, and access is available to authorized collaborators.</p>
 </section>
 <section id="references" class="level1 unnumbered">
 <h1 class="unnumbered">References</h1>

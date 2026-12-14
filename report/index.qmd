@@ -308,12 +308,21 @@ There are at least three possible directions for future research:
 
 Overall, our project combines distributed computing and statistical modeling to build a scalable analytics system. If developed further, this system can help researchers to work with healthcare data and get valuable information for healthcare professionals.
 
-
-
-
 # Data and Code Availability
 
-[Provide the public dataset location and approved repository links. Explain that the original project repository is private unless access is granted; never claim it is public. Include reproducibility commands or instructions and cite the committed aggregate outputs. Confirm what may be publicly shared before publishing.]
+The dataset used in this project is publicly available through the Synthetic FHIR Healthcare Records dataset provided by the DSAN 6000 course [@dsan6000-fhir]. The original FHIR records can be accessed through Amazon S3 at `s3://dsan6000-final/healthcare/FHIR/`.
+
+All source code, statistical results, performance benchmarks, and visualization scripts are maintained in our [GitHub repository](https://github.com/Jeremoth/DSAN6000_Final_project).
+
+The repository includes the following components:
+
+- `eda/`: Data extraction and exploratory data analysis.
+- `spark/`: Distributed data processing, replication, optimization, and performance evaluation.
+- `analysis/`: Statistical modeling, validation, and visualization.
+- `app/`: Interactive Streamlit dashboard.
+- `report/`: Final Quarto manuscript.
+
+Instructions for reproducing the analysis and running the pipeline are provided in the repository's README file. The repository is currently private, and access is available to authorized collaborators.
 
 # References {.unnumbered}
 
